@@ -4,7 +4,7 @@
 
 <div align="center">
 
-![Version](https://img.shields.io/badge/version-v0.2.0-blue.svg) ![License](https://img.shields.io/badge/license-MIT-green.svg) ![Build](https://img.shields.io/badge/build-passing-brightgreen) ![Stars](https://img.shields.io/github/stars/1985312383/search-rec-ads-cosmos-explorer?style=social)
+![Version](https://img.shields.io/badge/version-v0.4.0-blue.svg) ![License](https://img.shields.io/badge/license-MIT-green.svg) ![Build](https://img.shields.io/badge/build-passing-brightgreen) ![Stars](https://img.shields.io/github/stars/1985312383/search-rec-ads-cosmos-explorer?style=social)
 
 **致敬《银河系漫游指南》| 探索搜索、推荐、广告算法的宇宙奥秘**
 
@@ -35,7 +35,7 @@
 * **体系化设计**：从基础概念到工程实践，覆盖搜索、推荐、广告三大领域的核心知识体系。
 * **前沿视角**：结合 LLM 新范式，系统探讨 RAG、语义检索、Agentic Search 等技术如何影响搜广推。
 * **实战导向**：不仅有算法原理的透彻讲解，更有丰富的代码示例、实战项目与业界经验，杜绝纸上谈兵。
-* **现代阅读体验**：基于 VuePress 2.x 构建，支持 Mermaid 图表、交互式代码、明暗模式切换及移动端适配。
+* **现代阅读体验**：基于最新 VuePress 2.x 与 `vuepress-theme-plume` 构建，内置 **AI 一键伴读与 Markdown 复制（`llms.txt`）**、**宽屏/护眼/多主题色阅读偏好面板**、**中英文智能分词全文搜索**、**内链悬浮摘要预览**、**Mermaid 架构图** 及 **RSS/Atom/JSON 订阅**。
 
 ## 🎯 谁应该阅读这份指南？
 
@@ -79,18 +79,42 @@
 ```
 📦 search-rec-ads-cosmos-explorer
 ├── 📁 docs/
-│   ├── 📁 .vuepress/
-│   ├── 📁 zh/
-│   │   ├── 📄 index.md
-│   │   ├── 📁 0.序章：搜广推的世界，你好！/
-│   │   ├── 📁 1.第一章：万丈高楼平地起--基础知识夯实篇/
-│   │   ├── ... (章节内容)
-│   │   └── 📁 9.结语：学无止境，探索不止，一起卷向未来！/
-│   └── 📁 extra_js/
-└── ... (项目配置文件)
+│   ├── 📁 .vuepress/        # VuePress 2 & Plume 主题配置（collections / navbar / plume.config）
+│   ├── 📄 README.md         # 文档站首页
+│   └── 📁 zh/               # 中文教程主集合（70+ 篇）
+│       ├── 📄 index.md
+│       ├── 📁 0.序章：搜广推的世界，你好！/
+│       ├── 📁 1.第一章：万丈高楼平地起--基础知识夯实篇/
+│       ├── 📁 2.第二章：搜索算法--信息海洋的智能导航员/
+│       ├── 📁 3.第三章：推荐算法--比你更懂你的贴心小棉袄/
+│       ├── 📁 4.第四章：计算广告--流量变现的魔法引擎/
+│       ├── 📁 5.第五章：高阶心法与业界黑科技--Tricks & SOTA/
+│       ├── 📁 6.第六章：LLM时代下的搜广推新范式/
+│       ├── 📁 7.第七章：动手实战--Talk is cheap, show me the code!/
+│       ├── 📁 8.附录与资源/
+│       └── 📁 9.结语：学无止境，探索不止，一起卷向未来！/
+└── 📄 package.json
 ```
 
 </details>
+
+## 💻 本地开发与打包预览
+
+推荐 Node.js `>= 22.12`，在项目根目录执行以下命令即可启动本地热更新开发或打包静态站点演示：
+
+```bash
+# 1. 安装依赖
+npm install
+
+# 2. 启动本地开发预览（支持热更新）
+npm run docs:dev
+
+# 3. 生产环境打包构建（产物输出至 docs/.vuepress/dist）
+npm run docs:build
+
+# 4. 本地启动打包产物预览服务器
+npm run docs:preview
+```
 
 ## 🚧 项目状态与更新计划
 

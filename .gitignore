@@ -1,0 +1,12 @@
+# Dependencies
+node_modules/
+
+# VuePress build & cache artifacts
+docs/.vuepress/.cache/
+docs/.vuepress/.temp/
+docs/.vuepress/dist/
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db

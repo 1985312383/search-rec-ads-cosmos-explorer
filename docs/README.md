@@ -1,6 +1,5 @@
 ﻿---
 pageLayout: home
-home: true
 title: 搜广推算法教程 - 搜索推荐广告算法学习指南 | LLM时代搜广推宇宙漫游指南
 head:
   - - meta
@@ -8,16 +7,16 @@ head:
       content: "431dPlmPLI_tMk0x689xN33EgmntaQ94j76LmuoVdyU"
   - - meta
     - name: "description"
-      content: "最全面的搜广推算法教程，涵盖搜索引擎、推荐系统、计算广告核心技术。从基础到进阶，包含协同过滤、深度学习、CTR预估、LLM应用等前沿算法。适合算法工程师、数据科学家学习提升。"
+      content: "体系化的开源搜广推算法教程，涵盖搜索引擎、推荐系统、计算广告核心技术。从基础指标到深度学习、竞价博弈、工程 Tricks 与 LLM 生成式新范式，适合算法工程师与数据科学家进阶学习。"
   - - meta
     - name: "keywords"
-      content: "搜广推,搜索算法,推荐系统,计算广告,机器学习,深度学习,协同过滤,CTR预估,LLM,大语言模型,算法工程师,数据科学,人工智能,推荐算法,搜索引擎,广告算法"
+      content: "搜广推,搜索算法,推荐系统,计算广告,机器学习,深度学习,协同过滤,CTR预估,LLM,大语言模型,生成式推荐,RAG,算法工程师"
   - - meta
     - property: "og:title"
-      content: "搜广推宇宙漫游指南 - 最全面的搜索推荐广告算法教程"
+      content: "搜广推宇宙漫游指南 - 搜索、推荐与计算广告开源技术教程"
   - - meta
-    - property: "og:description"  
-      content: "探索搜索、推荐、广告算法的迷人宇宙，从基础理论到工程实践，LLM时代的技术成长指南"
+    - property: "og:description"
+      content: "探索搜索、推荐、广告算法的迷人宇宙，从基础理论到工业实践，LLM 时代的技术成长指南"
   - - meta
     - property: "og:type"
       content: "website"
@@ -29,97 +28,132 @@ config:
   - type: hero
     full: true
     forceDark: true
+    signDown: true
     effect: dark-veil
     hero:
       name: 搜广推宇宙漫游指南
-      text: LLM领航版
-      tagline: 最全面的搜广推算法教程：搜索引擎、推荐系统、计算广告核心技术，LLM时代算法工程师必备指南！
+      text: LLM 领航版 · v0.4
+      tagline: 致敬《银河系漫游指南》｜系统串联搜索引擎、推荐系统与计算广告核心算法、工业级 Tricks 与大模型新范式（70+ 篇深度长文）
       actions:
         - theme: brand
-          text: 马上开始
+          text: 踏上漫游之旅
           link: /zh/
-          icon: material-symbols:rocket
+          icon: ph:rocket-launch-duotone
         - theme: alt
-          text: GitHub
+          text: 术语黑话表
+          link: /zh/8.附录与资源/1.glossary.md
+          icon: ph:translate-duotone
+        - theme: alt
+          text: GitHub Star
           link: https://github.com/1985312383/search-rec-ads-cosmos-explorer
-          icon: mdi-github
-    background: tint-plate
-    tintPlate: 210
+          icon: mdi:github
+          target: _blank
 
   - type: features
+    title: 🌌 六大核心星区，构建完整技术版图
+    description: 拒绝碎片化拼凑，打通从经典数学模型到工业界大规模落地的认知闭环
     features:
       - title: 🔍 搜索引擎算法
-        details: 从TF-IDF、BM25到BERT语义搜索，掌握搜索算法核心技术与现代搜索引擎架构设计
-      - title: 🎯 推荐系统算法  
-        details: 协同过滤、矩阵分解、深度学习推荐算法，构建个性化推荐系统的完整技术指南
+        details: 从布尔检索、TF-IDF、BM25 到 Learning to Rank、查询意图理解、稠密向量检索与 Agentic Search
+        link: /zh/2.第二章：搜索算法--信息海洋的智能导航员/1.经典召回模型/1.boolean_model.md
+        linkText: 探索搜索星系
+      - title: 🎯 推荐系统算法
+        details: 完整覆盖协同过滤、矩阵分解、双塔召回、Wide&Deep/DeepFM/DCN V2、DIN/DIEN/BST、LightGCN 与多目标 MMoE
+        link: /zh/3.第三章：推荐算法--比你更懂你的贴心小棉袄/1.推荐算法的门派/1.intro.md
+        linkText: 探索推荐星系
       - title: 💰 计算广告算法
-        details: CTR/CVR预估、智能出价、广告召回算法，精通计算广告核心技术与商业变现策略
-      - title: 🤖 LLM 赋能
-        details: 大语言模型如何革新搜广推场景，探索 AI 时代的新机遇与挑战
-      - title: 📊 数据驱动
-        details: A/B测试、指标体系、数据分析，用数据指导业务决策与优化
-      - title: 🏗️ 系统架构
-        details: 高并发、低延迟、可扩展，构建企业级搜广推系统的架构设计
+        details: 深入拆解 CPM/CPC/oCPC 计费公式、DSP/SSP/ADX 实时竞价生态、GSP/VCG 机制设计与 ROI 约束智能出价
+        link: /zh/4.第四章：计算广告--流量变现的魔法引擎/1.核心概念与生态/1.terminology.md
+        linkText: 探索广告星系
+      - title: ⚡ 工业级 Tricks & 选型心法
+        details: 聚焦特征工程分桶交叉、负采样偏差修正、在线流式学习、Platt/Isotonic 概率校准与跨业务阶段模型选型哲学
+        link: /zh/5.第五章：高阶心法与业界黑科技--Tricks & SOTA/1.实用Tricks经验宝库/1.feature_engineering.md
+        linkText: 解锁实战黑科技
+      - title: 🤖 LLM 时代搜广推新范式
+        details: 系统剖析 LLM Embeddings+RS、LLM Tokens+RS 与端到端生成式/对话式推荐三大演进路线及工业落地挑战
+        link: /zh/6.第六章：LLM时代下的搜广推新范式/3.LLM迈向更懂你的个性化/readme.md
+        linkText: 驶向前沿哨站
+      - title: 📊 评价驱动与实验科学
+        details: 吃透 NDCG、MAP、AUC/GAUC、PCOC、ROAS 等核心指标与线上 A/B Testing 分流检验方法论
+        link: /zh/1.第一章：万丈高楼平地起--基础知识夯实篇/2.评价驱动开发/1.search_metrics.md
+        linkText: 夯实评价体系
 
   - type: text-image
-    title: 📚 系统性学习路径
-    description: 从零基础到专家级别，为你规划清晰的学习路线图
+    title: 📚 四阶递进式学习路线
+    description: 循序渐进的章节编排，兼顾直觉比喻、严谨数学推导与可运行代码实现
     image: /img/learning-path.jpeg
-    #   dark: /images/learning-path-dark.svg
     list:
-      - title: 基础算法篇
-        description: 掌握机器学习、深度学习的核心算法原理
-      - title: 工程实践篇  
-        description: 学习大规模系统设计与工程实现技巧
-      - title: 业务应用篇
-        description: 了解真实业务场景中的问题与解决方案
-      - title: 前沿探索篇
-        description: 跟踪最新技术趋势与研究成果
+      - title: 第一站 · 基础夯实（序章 - 第 1 章）
+        description: 建立信息检索、用户画像、漏斗排序、探索与利用（E&E）及全链路评价指标直觉
+      - title: 第二站 · 核心算法（第 2 - 4 章）
+        description: 深入搜索、推荐、广告三大支柱领域的经典模型与深度学习架构演进脉络
+      - title: 第三站 · 高阶心法与新范式（第 5 - 6 章）
+        description: 掌握决定线上效果上限的特征/采样/校准 Tricks，拥抱大模型时代的个性化新范式
+      - title: 第四站 · 动手实战与知识宝库（第 7 - 8 章）
+        description: 结合 Torch-RecHub、RecBole 与公开工业数据集动手复现，完成从理论到工程的跃迁
 
-  - type: image-text  
-    title: 🚀 LLM 时代的新机遇
-    description: 大语言模型正在重塑搜广推行业，让我们一起探索无限可能
+  - type: image-text
+    title: 🚀 大模型时代的搜广推进化加上全新伴读体验
+    description: 不仅探讨 AI 如何重塑搜广推，文档站本身也升级了现代化的沉浸式 AI 伴读工具链
     image: /img/llm-revolution.jpeg
-      # light: /images/llm-revolution-light.svg  
-      # dark: /images/llm-revolution-dark.svg
     list:
-      - title: 智能检索增强
-        description: RAG、向量检索、语义匹配等技术提升搜索体验
-      - title: 个性化对话推荐
-        description: 基于对话的推荐系统，让推荐更自然更精准
-      - title: 创意广告生成
-        description: 自动化广告创意生成，提升广告效果与用户体验
-      - title: 多模态理解
-        description: 图文音频多模态内容理解与生成能力
+      - title: 🤖 一键 AI 伴读与 llms.txt 支持
+        description: 每篇文档标题旁内置「复制 Markdown」及一键跳转 ChatGPT / Claude / Perplexity 追问公式与代码
+      - title: 📖 个性化阅读偏好面板
+        description: 支持标准/宽屏/全屏布局、暖色与羊皮纸护眼背景、四套宇宙主题配色、段落辅助线、专注模式与断点续读
+      - title: 🔎 智能分词全文检索与悬浮内链预览
+        description: 内置中英文智能分词极速搜索（Ctrl + K）与站内链接悬浮摘要卡片，跨章节查阅概念无需频繁跳转
+      - title: 📡 RSS / Atom / JSON 全格式订阅
+        description: 原生支持多格式订阅源与每页 Git 修订历史追踪，随时掌握最新章节校正动态
 
   - type: profile
     name: 柯慕灵
-    description: 致力于让复杂的搜广推技术变得简单易懂，帮助每个人在 AI 时代找到自己的位置
-    # avatar: /images/guide-avatar.png
+    description: 致力于用有温度的语言拆解复杂的搜广推算法与工程实践，与社区伙伴一起绘制 AI 时代的漫游地图
+    avatar: /img/logo.jpg
     circle: true
 
   - type: custom
 ---
 
-## 🌟 开启搜广推算法学习之旅
+## 🗺️ 快速选定你的专属漫游航线
 
-在AI驱动的数字化时代，**搜索算法、推荐系统、计算广告**构成了互联网核心技术三大支柱。从搜索引擎的信息检索，到推荐算法的个性化匹配，再到广告算法的精准投放——这些核心技术背后的**机器学习算法**和**深度学习模型**，正是算法工程师和数据科学家的必备技能。
+无论你是初入算法领域的在校生，还是希望横向打通「搜、广、推 + LLM」全栈视野的工程师，都可以从下方直接进入对应星区：
 
-🚀 **最全面的搜广推算法教程，助力算法工程师技术进阶**
-
-### 🎯 为什么选择这本搜广推算法教程？
-
-- **🔥 核心算法全覆盖**: 搜索算法、推荐算法、广告算法三大核心技术，系统掌握机器学习在搜广推的应用
-- **🧠 理论实践并重**: 从算法原理到工程实现，涵盖协同过滤、深度学习、CTR预估等核心算法
-- **⚡ LLM前沿技术**: 大语言模型、RAG检索增强、向量数据库等AI前沿技术在搜广推的创新应用  
-- **💼 工业级案例**: 阿里、腾讯、字节等一线互联网公司搜广推算法实战经验分享
-- **📈 算法工程师成长**: 从算法新手到资深算法专家的完整职业发展路径
-
-### 🎪 适合的算法工程师学习路径
-
-**🔍 搜索算法工程师** - 从经典IR模型到现代语义搜索，掌握TF-IDF、BM25、BERT等搜索核心算法  
-**🎯 推荐系统工程师** - 系统学习协同过滤、矩阵分解、深度学习推荐等推荐算法核心技术  
-**💰 广告算法工程师** - 精通CTR/CVR预估、智能出价、广告召回等计算广告核心算法  
-**🚀 机器学习工程师** - 掌握LLM、向量检索、多模态等前沿AI技术在搜广推的应用实践
-
----
+<CardGrid :cols="{ sm: 1, md: 2, lg: 3 }">
+  <LinkCard
+    title="🔰 新手启航：序章与基础夯实"
+    icon="ph:compass-duotone"
+    href="/zh/0.序章：搜广推的世界，你好！/1.欢迎来到搜广推宇宙/1.intro.md"
+    description="从生活场景理解搜广推三兄弟的协同关系，掌握 IR 核心概念、评价指标与数学数据结构内功。"
+  />
+  <LinkCard
+    title="🔍 搜索纵深：从倒排索引到神经检索"
+    icon="ph:magnifying-glass-duotone"
+    href="/zh/2.第二章：搜索算法--信息海洋的智能导航员/1.经典召回模型/3.bm25.md"
+    description="吃透 BM25 饱和度与长度归一化、Pointwise/Pairwise/Listwise LTR、Query 改写与稠密语义检索。"
+  />
+  <LinkCard
+    title="🎯 推荐全景：从协同过滤到深度模型"
+    icon="ph:heart-duotone"
+    href="/zh/3.第三章：推荐算法--比你更懂你的贴心小棉袄/2.深度学习文艺复兴/5.ranking_models.md"
+    description="20 篇系统长文详尽拆解 CF、MF、双塔召回、DeepFM、DCN V2、DIN/DIEN/BST、GNN 与多目标优化。"
+  />
+  <LinkCard
+    title="💰 商业引擎：计算广告与竞价博弈"
+    icon="ph:megaphone-duotone"
+    href="/zh/4.第四章：计算广告--流量变现的魔法引擎/1.核心概念与生态/1.terminology.md"
+    description="用严谨公式串联 eCPM、DSP/SSP/ADX 实时竞价链路、GSP/VCG 拍卖定价与 ROI 约束智能出价。"
+  />
+  <LinkCard
+    title="⚡ 实战进阶：高阶 Tricks & LLM 范式"
+    icon="ph:lightning-duotone"
+    href="/zh/5.第五章：高阶心法与业界黑科技--Tricks & SOTA/1.实用Tricks经验宝库/1.feature_engineering.md"
+    description="深入特征工程、负采样修正、在线学习、概率校准与大模型赋能个性化的三大主流技术范式。"
+  />
+  <LinkCard
+    title="🧰 动手实战与宝藏资源库"
+    icon="ph:code-duotone"
+    href="/zh/7.第七章：动手实战--Talk is cheap, show me the code!/1.overview.md"
+    description="端到端迷你搜广推实战蓝图、术语黑话词典、顶会经典论文清单与公开基准数据集一站配齐。"
+  />
+</CardGrid>
