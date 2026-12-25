@@ -1,5 +1,5 @@
 /* ============================================================================
-   搜广推宇宙漫游指南 — 站点默认主题令牌与排版微调
+   搜广推宇宙漫游指南 — 站点默认主题令牌、首页深空视觉与正文排版精调
    完美兼容 vuepress-theme-plume 阅读偏好面板（宽度切换、护眼背景、多套品牌色、专注模式）
    ============================================================================ */
 
@@ -10,7 +10,12 @@
   --vp-c-brand-3: #8cccd5;
   --vp-c-brand-soft: rgba(131, 208, 218, 0.28);
 
-  /* 侧边栏适度加宽，容纳较长的章节标题 */
+  /* 首页首屏标题渐变与字色令牌 */
+  --vp-bg-home-hero-name: linear-gradient(120deg, #f0f9ff 0%, #7dd3fc 46%, #a5b4fc 100%);
+  --vp-c-home-hero-tagline: rgba(226, 232, 240, 0.94);
+  --vp-c-home-hero-text: rgba(186, 201, 222, 0.86);
+
+  /* 侧边栏适度加宽，容纳章节标题 */
   --vp-sidebar-width: 308px;
 
   /* 默认布局宽度适度舒展（不加 !important，保留阅读偏好面板窄/宽/铺满三档切换能力） */
@@ -24,12 +29,163 @@
   --vp-c-brand-soft: rgba(131, 208, 218, 0.26);
 }
 
-/* 默认状态下的正文阅读区宽度（当用户未手动选择 narrow/wide/full 时更适合公式与代码阅读） */
+/* ============================================================================
+   首页首屏 (Hero) 字号收敛与深空星图层次优化
+   ============================================================================ */
+
+/* 保持周边星云、金色星轨与底部行星弧光通透鲜明，仅在中心文字区与最底缘做极轻柔过渡 */
+.vp-home-hero .home-hero-bg {
+  filter: brightness(1.14) saturate(1.18);
+}
+
+.vp-home-hero .home-hero-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 46% 36% at 50% 46%, rgba(5, 9, 20, 0.22) 0%, transparent 100%),
+    linear-gradient(180deg, rgba(5, 9, 20, 0.28) 0%, transparent 16%, transparent 90%, rgba(5, 9, 20, 0.55) 100%);
+  pointer-events: none;
+}
+
+.vp-home-hero .hero-content {
+  max-width: 840px !important;
+  padding: 0 24px !important;
+}
+
+/* 收敛默认 72px 巨型字号，建立「主标题 -> 副标 -> 导语」清晰克制的三级字阶 */
+.vp-home-hero .hero-name {
+  font-size: clamp(2.1rem, 3.8vw, 3.25rem) !important;
+  font-weight: 800 !important;
+  line-height: 1.25 !important;
+  letter-spacing: 0.03em !important;
+  filter: drop-shadow(0 6px 24px rgba(56, 189, 248, 0.18));
+}
+
+.vp-home-hero .hero-tagline {
+  margin-top: 14px !important;
+  font-size: clamp(1.2rem, 2.05vw, 1.75rem) !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+  letter-spacing: 0.08em !important;
+}
+
+.vp-home-hero .hero-text {
+  max-width: 680px !important;
+  margin: 20px auto 34px !important;
+  font-size: clamp(0.94rem, 1.1vw, 1.05rem) !important;
+  font-weight: 400 !important;
+  line-height: 1.8 !important;
+  letter-spacing: 0.01em;
+}
+
+/* 首屏次级按钮半透明毛玻璃质感优化 */
+.vp-home-hero .actions .vp-button.alt {
+  background-color: rgba(30, 41, 59, 0.58) !important;
+  border-color: rgba(148, 163, 184, 0.28) !important;
+  color: #f1f5f9 !important;
+  backdrop-filter: blur(8px);
+}
+
+.vp-home-hero .actions .vp-button.alt:hover {
+  background-color: rgba(51, 65, 85, 0.78) !important;
+  border-color: rgba(125, 211, 252, 0.55) !important;
+}
+
+/* ============================================================================
+   首页功能卡片、图文展示与作者名片精致度提升
+   ============================================================================ */
+
+.vp-home-features .vp-home-feature {
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.vp-home-features .vp-home-feature:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px -10px rgba(80, 134, 161, 0.22);
+}
+
+.vp-home-features .vp-home-feature .icon {
+  color: var(--vp-c-brand-1);
+  background-color: var(--vp-c-brand-soft);
+  border-radius: 10px;
+}
+
+.vp-home-text-image .content-image .vp-image {
+  border-radius: 16px;
+  box-shadow: 0 16px 36px -12px rgba(15, 23, 42, 0.18);
+  transition: transform 0.28s ease;
+}
+
+.vp-home-text-image .content-image .vp-image:hover {
+  transform: scale(1.015);
+}
+
+/* 个人介绍卡片：修正原主题 float 布局与非等比拉伸，保证 1:1 圆形高清水墨头像居中对齐 */
+.vp-home-profile .container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  align-items: center;
+  max-width: 820px !important;
+  padding: 28px 36px;
+  text-align: center;
+  background-color: var(--vp-c-bg-soft);
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 18px;
+}
+
+.vp-home-profile img {
+  float: none !important;
+  flex-shrink: 0;
+  width: 96px !important;
+  height: 96px !important;
+  margin: 0 !important;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  background-color: #ffffff;
+  border: 2px solid var(--vp-c-brand-soft);
+  box-shadow: 0 8px 22px -6px rgba(15, 23, 42, 0.18);
+}
+
+@media (min-width: 768px) {
+  .vp-home-profile .container {
+    display: grid;
+    grid-template-columns: 104px 1fr;
+    column-gap: 28px;
+    row-gap: 8px;
+    align-items: center;
+    text-align: left;
+  }
+
+  .vp-home-profile img {
+    grid-row: 1 / span 2;
+    width: 104px !important;
+    height: 104px !important;
+  }
+
+  .vp-home-profile h3 {
+    align-self: end;
+    margin: 0 !important;
+    font-size: 1.3rem !important;
+    font-weight: 700 !important;
+  }
+
+  .vp-home-profile p {
+    align-self: start;
+    margin: 0 !important;
+    line-height: 1.75 !important;
+  }
+}
+
+/* ============================================================================
+   正文阅读区默认排版与响应式表格
+   ============================================================================ */
+
 html:not([data-reader-width]) .vp-doc-container {
   --vp-doc-content-width: 920px;
 }
 
-/* 全局图片样式设置 */
 .vp-doc img {
   max-height: 78vh;
   width: auto;
@@ -38,7 +194,6 @@ html:not([data-reader-width]) .vp-doc-container {
   border-radius: 8px;
 }
 
-/* 图片说明文字样式 */
 .vp-doc img + em,
 .vp-doc figure figcaption {
   display: block;
@@ -49,13 +204,13 @@ html:not([data-reader-width]) .vp-doc-container {
   margin-bottom: 1.5rem;
 }
 
-/* 表格自适应排版优化（避免多列表格被强行等分挤压） */
 .vp-doc table {
   display: table;
   width: 100%;
 }
 
 @media (max-width: 768px) {
+  .vp-home-custom .vp-doc table,
   .vp-doc table {
     display: block;
     overflow-x: auto;

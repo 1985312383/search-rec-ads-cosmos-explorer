@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <defs>
+    <!-- Layer 1: Mint-Teal Wing -->
+    <linearGradient id="grad-mint" x1="16" y1="86" x2="54" y2="92" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#5EEAD4" />
+      <stop offset="52%" stop-color="#2DD4BF" />
+      <stop offset="100%" stop-color="#0D9488" />
+    </linearGradient>
+
+    <!-- Layer 2: Soft Coral-Peach Page -->
+    <linearGradient id="grad-peach" x1="48" y1="17" x2="36" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFE5DC" />
+      <stop offset="42%" stop-color="#F9B4A0" />
+      <stop offset="100%" stop-color="#EA7E78" />
+    </linearGradient>
+
+    <!-- Layer 3: Royal Orchid to Warm Rose Page -->
+    <linearGradient id="grad-purple" x1="84" y1="14" x2="42" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7E22CE" />
+      <stop offset="38%" stop-color="#A855AE" />
+      <stop offset="76%" stop-color="#E37F90" />
+      <stop offset="100%" stop-color="#F29C9B" />
+    </linearGradient>
+
+    <!-- Layer 4: Front Luminous Gold to Sunset Coral-Crimson Sail -->
+    <linearGradient id="grad-flame" x1="48" y1="92" x2="112" y2="34" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FCD34D" />
+      <stop offset="26%" stop-color="#FB923C" />
+      <stop offset="68%" stop-color="#FE6250" />
+      <stop offset="100%" stop-color="#EF4444" />
+    </linearGradient>
+
+    <!-- Specular Rim Highlight for Folded Page Edges -->
+    <linearGradient id="edge-shine" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.72" />
+      <stop offset="60%" stop-color="#FFFFFF" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.0" />
+    </linearGradient>
+
+    <!-- Crisp Layered Depth Shadow (Zero White Halo) -->
+    <filter id="page-shadow" x="-12%" y="-10%" width="128%" height="128%">
+      <feDropShadow dx="-1.8" dy="2.2" stdDeviation="2.2" flood-color="#0F172A" flood-opacity="0.22" />
+    </filter>
+  </defs>
+
+  <!-- 1. Back-left Mint-Teal Wing -->
+  <path
+    d="M 15.5 85.8 C 25.5 76.8, 36.8 69.8, 48.5 65.5 L 53.2 101.5 C 43.8 92.2, 30.2 87.2, 15.5 85.8 Z"
+    fill="url(#grad-mint)"
+  />
+
+  <!-- 2. Second Soft Coral-Peach Page -->
+  <g filter="url(#page-shadow)">
+    <path
+      d="M 8.6 46.4 C 7.0 45.5, 7.1 43.9, 8.7 42.9 L 46.4 17.2 C 47.9 16.2, 49.8 16.4, 51.1 17.7 L 57.2 24.0 C 64.2 52.5, 61.8 84.5, 49.2 113.2 C 52.4 81.8, 36.2 59.2, 8.6 46.4 Z"
+      fill="url(#grad-peach)"
+    />
+    <path
+      d="M 49.0 111.5 C 52.2 81.2, 36.4 58.8, 9.2 45.6 L 47.6 18.2"
+      stroke="url(#edge-shine)"
+      stroke-width="1.35"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+  </g>
+
+  <!-- 3. Third Royal Orchid to Rose Page -->
+  <g filter="url(#page-shadow)">
+    <path
+      d="M 29.6 44.6 C 28.0 43.6, 28.1 41.9, 29.7 40.9 L 77.8 12.1 C 79.4 11.1, 81.4 11.4, 82.7 12.8 L 93.4 24.2 C 85.0 56.2, 72.0 89.8, 48.5 115.8 C 64.4 84.0, 57.4 58.8, 29.6 44.6 Z"
+      fill="url(#grad-purple)"
+    />
+    <path
+      d="M 48.6 114.2 C 64.2 83.4, 57.2 58.4, 30.2 43.8 L 79.4 13.2"
+      stroke="url(#edge-shine)"
+      stroke-width="1.4"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+  </g>
+
+  <!-- 4. Front Hero Golden-Amber to Coral-Crimson Sail -->
+  <g filter="url(#page-shadow)">
+    <path
+      d="M 54.8 46.0 C 53.5 44.5, 54.0 42.6, 55.8 41.7 L 105.2 17.5 C 107.0 16.6, 109.0 17.3, 109.9 19.1 C 122.6 45.6, 116.4 84.6, 48.5 118.5 C 47.1 119.2, 46.1 117.9, 47.0 116.6 C 64.5 92.4, 69.2 65.4, 54.8 46.0 Z"
+      fill="url(#grad-flame)"
+    />
+    <path
+      d="M 47.8 116.4 C 64.8 92.2, 69.5 65.2, 55.4 44.8 L 106.8 18.8"
+      stroke="url(#edge-shine)"
+      stroke-width="1.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+  </g>
+</svg>

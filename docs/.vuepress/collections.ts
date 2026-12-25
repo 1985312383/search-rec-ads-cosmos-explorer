@@ -17,7 +17,7 @@ const zhGuide = defineCollection({
     include: true,
     channel: true,
     title: '搜广推宇宙漫游指南 (LLM 领航版)',
-    description: '探索搜索、推荐、广告算法的迷人宇宙，LLM 领航带你从基础到前沿！',
+    description: '探索搜索、推荐、广告算法的迷人宇宙，LLM 与生成式新范式领航带你从基础到工业前沿！',
     formats: ['rss', 'atom', 'json'],
   },
   sidebar: [
@@ -45,6 +45,7 @@ const zhGuide = defineCollection({
       prefix: '2.第二章：搜索算法--信息海洋的智能导航员',
       collapsed: true,
       icon: 'ph:magnifying-glass-duotone',
+      badge: { text: '完整', type: 'tip' },
       items: 'auto',
     },
     {
@@ -60,6 +61,7 @@ const zhGuide = defineCollection({
       prefix: '4.第四章：计算广告--流量变现的魔法引擎',
       collapsed: true,
       icon: 'ph:megaphone-duotone',
+      badge: { text: '完整', type: 'tip' },
       items: 'auto',
     },
     {
@@ -67,15 +69,15 @@ const zhGuide = defineCollection({
       prefix: '5.第五章：高阶心法与业界黑科技--Tricks & SOTA',
       collapsed: true,
       icon: 'ph:lightning-duotone',
-      badge: { text: '实战', type: 'info' },
+      badge: { text: '进阶', type: 'info' },
       items: 'auto',
     },
     {
-      text: '第六章：LLM时代下的搜广推新范式',
-      prefix: '6.第六章：LLM时代下的搜广推新范式',
+      text: '第六章：生成式新纪元--搜广推宇宙的曲率引擎',
+      prefix: '6.第六章：生成式新纪元--搜广推宇宙的曲率引擎',
       collapsed: true,
       icon: 'ph:robot-duotone',
-      badge: { text: '前沿', type: 'tip' },
+      badge: { text: '2026前沿', type: 'tip' },
       items: 'auto',
     },
     {
@@ -83,11 +85,11 @@ const zhGuide = defineCollection({
       prefix: '7.第七章：动手实战--Talk is cheap, show me the code!',
       collapsed: true,
       icon: 'ph:code-duotone',
-      badge: { text: '路线图', type: 'warning' },
+      badge: { text: 'Torch-RecHub', type: 'tip' },
       items: 'auto',
     },
     {
-      text: '附录与资源',
+      text: '附录与资源：漫游者的随身百宝箱',
       prefix: '8.附录与资源',
       collapsed: true,
       icon: 'ph:books-duotone',

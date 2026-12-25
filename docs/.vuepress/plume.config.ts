@@ -3,11 +3,11 @@ import collections from './collections.js'
 import navbar from './navbar.js'
 
 export default defineThemeConfig({
-  logo: '/img/favicon.png',
+  logo: '/img/logo.svg',
   appearance: true,
 
   profile: {
-    avatar: '/img/logo.jpg',
+    avatar: '/img/avatar.png',
     name: '柯慕灵',
     description: '探索搜索、推荐、广告算法的宇宙奥秘',
     circle: true,
@@ -139,21 +139,21 @@ export default defineThemeConfig({
     },
   },
 
-  // 站点升级公告栏（仅在首页右下角展示，会话内关闭后不再重复弹出，不遮挡顶部导航栏）
+  // 站点升级公告栏（仅在进入漫游指南起始页 /zh/ 时于右下角轻量提示，不遮挡首页首屏深空视觉与按钮）
   bulletin: {
     layout: 'bottom-right',
     border: true,
-    enablePage: page => page.path === '/',
+    enablePage: page => page.path === '/zh/',
     lifetime: 'session',
-    id: 'cosmos-plume-v0.4',
-    title: '🚀 漫游指南全新升级',
+    id: 'cosmos-plume-v0.8.1',
+    title: '🚀 v0.8 重磅更新上线',
     contentType: 'markdown',
     content: [
-      '欢迎来到升级后的 **《搜广推宇宙漫游指南》**！',
+      '欢迎来到全面升级的 **《搜广推宇宙漫游指南》**（全站已达 **96 篇深度长文**）：',
       '',
-      '- 📚 **内容进阶**：搜索、推荐、计算广告、高阶 Tricks 与 LLM 新范式已扩展至 **70+ 篇**',
-      '- 📖 **阅读偏好**：点击右上角书本图标，自由切换 **宽屏/全屏、护眼纸张、四套品牌色、专注模式与断点续读**',
-      '- 🤖 **AI 伴读**：每篇文档标题旁支持 **一键复制 Markdown** 或直接在 **ChatGPT / Claude / Perplexity** 中提问',
+      '- 🔥 **生成式曲率引擎**：重磅上线 **Semantic ID (RQ-VAE)、字节 HLLM、Google TIGER、Meta HSTU、快手 OneRec、Agentic Search & GEO、AIGB 与大一统底座**',
+      '- 🏗️ **Torch-RecHub 全链路实战**：第七章全新重构上线 **召回纠偏、Criteo/DIN 精排、Ali-CCP 多任务 ESMM、生成式复现与 ONNX/向量检索部署** 6 大篇章',
+      '- 🤖 **沉浸式 AI 伴读**：支持右上角 **宽屏/护眼/多主题色** 定制及每页标题旁 **一键复制 Markdown / AI 提问**',
     ].join('\n'),
   },
 

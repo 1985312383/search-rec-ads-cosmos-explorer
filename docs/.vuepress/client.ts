@@ -4,6 +4,7 @@ import { h } from 'vue'
 import { Layout } from 'vuepress-theme-plume/client'
 import PageContextMenu from 'vuepress-theme-plume/features/PageContextMenu.vue'
 import { defineClientConfig } from 'vuepress/client'
+import CosmosHero from './components/CosmosHero.vue'
 import './styles/index.css'
 
 defineMermaidConfig({
@@ -128,6 +129,9 @@ defineMermaidConfig({
 })
 
 export default defineClientConfig({
+  enhance({ app }) {
+    app.component('CosmosHero', CosmosHero)
+  },
   layouts: {
     Layout: () => h(Layout, null, {
       'doc-title-after': () => h(PageContextMenu),

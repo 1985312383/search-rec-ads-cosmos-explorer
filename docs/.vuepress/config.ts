@@ -10,7 +10,8 @@ export default defineUserConfig({
   description: '探索搜索、推荐、广告算法的迷人宇宙，LLM 领航带你从基础到前沿！',
 
   head: [
-    ['link', { rel: 'icon', href: '/search-rec-ads-cosmos-explorer/img/favicon.png' }],
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/search-rec-ads-cosmos-explorer/img/logo.svg' }],
+    ['link', { rel: 'alternate icon', href: '/search-rec-ads-cosmos-explorer/img/favicon.png' }],
   ],
 
   theme: plumeTheme({

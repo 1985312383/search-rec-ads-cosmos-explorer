@@ -1,7 +1,7 @@
 {
   "name": "search-rec-ads-cosmos-explorer",
-  "version": "0.4.0",
-  "description": "搜广推宇宙漫游指南 - LLM 领航版",
+  "version": "0.8.0",
+  "description": "搜广推宇宙漫游指南 - LLM 与生成式领航版",
   "type": "module",
   "directories": {
     "doc": "docs"
