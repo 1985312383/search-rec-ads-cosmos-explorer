@@ -1,0 +1,17 @@
+[project]
+name = "cosmos-arena"
+version = "0.1.0"
+description = "Search-Rec-Ads Dynamic Microservice Sandbox powered by Torch-RecHub, gRPC, and 60s Online Incremental Hot-Swap"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "torch>=2.6.0,<3.0.0",
+    "torch-rechub>=1.0.1",
+    "grpcio>=1.68.0",
+    "grpcio-tools>=1.68.0",
+    "protobuf>=5.28.0",
+    "aiohttp>=3.10.0",
+    "numpy>=1.26.4,<3.0.0",
+    "pandas>=2.1.0,<3.0.0",
+    "scikit-learn>=1.4.0,<2.0.0",
+    "faiss-cpu>=1.9.0",
+]

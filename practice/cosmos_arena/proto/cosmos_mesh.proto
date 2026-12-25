@@ -1,0 +1,283 @@
+syntax = "proto3";
+
+package cosmos.mesh.v1;
+
+message EmptyMsg {}
+
+message AckResponse {
+  bool ok = 1;
+  string message = 2;
+  int32 pending_samples = 3;
+}
+
+// ==================== 1. FeatureStore (:50051) ====================
+
+message PersonaInfo {
+  int32 user_id = 1;
+  string name = 2;
+  string avatar_emoji = 3;
+  string archetype = 4;
+  int32 age_bucket = 5;
+  int32 city_tier = 6;
+  int32 device_os = 7;
+  string bio = 8;
+}
+
+message UserContextRequest {
+  int32 user_id = 1;
+}
+
+message UserContextResponse {
+  PersonaInfo persona = 1;
+  repeated int32 hist_item_ids = 2;
+  repeated int32 hist_cate_ids = 3;
+  repeated int64 hist_timestamps = 4;
+  repeated int32 seen_item_ids = 5;
+  repeated int32 disliked_cate_ids = 6;
+  int32 realtime_click_count = 7;
+}
+
+message InteractionEvent {
+  int32 user_id = 1;
+  int32 item_id = 2;
+  string event_type = 3; // "click" | "purchase" | "dislike" | "impression_skip"
+  bool is_ad = 4;
+  int32 campaign_id = 5;
+  double clearing_cpc = 6;
+  int64 timestamp = 7;
+  repeated int32 impressed_item_ids = 8;
+}
+
+message BatchPullRequest {
+  int32 max_new_samples = 1;
+  int32 replay_ratio = 2;
+}
+
+message TrainingSampleProto {
+  int32 user_id = 1;
+  int32 age_bucket = 2;
+  int32 city_tier = 3;
+  int32 device_os = 4;
+  int32 target_item_id = 5;
+  int32 target_cate_id = 6;
+  double norm_price = 7;
+  repeated int32 hist_item_ids = 8;
+  repeated int32 hist_cate_ids = 9;
+  float click_label = 10;
+  float cvr_label = 11;
+  bool is_realtime = 12;
+  float sample_weight = 13;
+}
+
+message IncrementalSampleBatch {
+  repeated TrainingSampleProto samples = 1;
+  int32 new_positive_count = 2;
+  int32 new_negative_count = 3;
+  int32 replay_count = 4;
+}
+
+message StoreStatsResponse {
+  repeated PersonaInfo personas = 1;
+  int32 pending_realtime_samples = 2;
+  int32 total_realtime_clicks = 3;
+  int32 total_realtime_purchases = 4;
+}
+
+service FeatureStoreService {
+  rpc GetUserContext(UserContextRequest) returns (UserContextResponse);
+  rpc RecordInteraction(InteractionEvent) returns (AckResponse);
+  rpc FetchIncrementalBatch(BatchPullRequest) returns (IncrementalSampleBatch);
+  rpc GetStoreStats(EmptyMsg) returns (StoreStatsResponse);
+}
+
+// ==================== 2. RecallService (:50052) ====================
+
+message RecallRequest {
+  UserContextResponse user_ctx = 1;
+  string search_query = 2;
+  int32 top_k = 3;
+}
+
+message RecalledCandidate {
+  int32 item_id = 1;
+  int32 cate_id = 2;
+  string title = 3;
+  string category_name = 4;
+  double price = 5;
+  bool is_new_cold_item = 6;
+  bool is_ad = 7;
+  int32 campaign_id = 8;
+  string semantic_id = 9;        // e.g. "<a_3><b_7><c_1>" minted by RQVAEModel
+  repeated string channels = 10; // e.g. ["DSSM_Vector", "RQ_TIGER_Semantic", "HSTU_Seq", "BM25_Lexical"]
+  double recall_score = 11;
+  string tags = 12;
+}
+
+message ChannelStat {
+  string channel_name = 1;
+  int32 count = 2;
+  double latency_ms = 3;
+}
+
+message RecallResponse {
+  repeated RecalledCandidate candidates = 1;
+  repeated ChannelStat channel_stats = 2;
+  string model_version = 3;
+  double total_ms = 4;
+}
+
+message HotSwapRequest {
+  string new_version = 1;
+  string artifact_dir = 2;
+}
+
+message HotSwapResponse {
+  bool ok = 1;
+  string active_version = 2;
+  string detail = 3;
+  double swap_ms = 4;
+}
+
+service RecallService {
+  rpc RetrieveCandidates(RecallRequest) returns (RecallResponse);
+  rpc HotSwapRecallModel(HotSwapRequest) returns (HotSwapResponse);
+}
+
+// ==================== 3. RankingService (:50053) ====================
+
+message RankingRequest {
+  UserContextResponse user_ctx = 1;
+  repeated RecalledCandidate candidates = 2;
+}
+
+message AttentionHit {
+  int32 hist_item_id = 1;
+  string hist_item_title = 2;
+  double attention_weight = 3;
+}
+
+message RankedCandidate {
+  RecalledCandidate item = 1;
+  double raw_ctr_score = 2;
+  double calibrated_pctr = 3;
+  double calibrated_pcvr = 4;
+  double calibrated_pctcvr = 5;
+  double final_utility_score = 6;
+  repeated AttentionHit din_attention_hits = 7;
+}
+
+message RankingResponse {
+  repeated RankedCandidate ranked_items = 1;
+  string model_version = 2;
+  double pcoc_calibration_ratio = 3;
+  double total_ms = 4;
+}
+
+service RankingService {
+  rpc RankCandidates(RankingRequest) returns (RankingResponse);
+  rpc HotSwapRankingModel(HotSwapRequest) returns (HotSwapResponse);
+}
+
+// ==================== 4. AdAuctionService (:50054) ====================
+
+message AuctionMixRequest {
+  int32 user_id = 1;
+  string search_query = 2;
+  repeated RankedCandidate ranked_items = 3;
+  int32 feed_size = 4;
+}
+
+message AdBidDetail {
+  int32 campaign_id = 1;
+  int32 item_id = 2;
+  string advertiser_name = 3;
+  string item_title = 4;
+  double target_cpa = 5;
+  double pctr = 6;
+  double pcvr = 7;
+  double pid_lambda = 8;
+  double effective_ecpm = 9;
+  double clearing_cpc = 10;
+  bool won_slot = 11;
+}
+
+message CampaignBudgetStatus {
+  int32 campaign_id = 1;
+  string advertiser_name = 2;
+  string target_category = 3;
+  double daily_budget = 4;
+  double spent_budget = 5;
+  double target_cpa = 6;
+  double pid_lambda = 7;
+  int32 clicks = 8;
+  int32 conversions = 9;
+}
+
+message FeedCardProto {
+  int32 slot_position = 1;
+  RankedCandidate candidate = 2;
+  bool is_ad_slot = 3;
+  double ecpm = 4;
+  double clearing_cpc = 5;
+  string advertiser_name = 6;
+  string rerank_reason = 7;
+}
+
+message AuctionMixResponse {
+  repeated FeedCardProto feed_cards = 1;
+  repeated AdBidDetail auction_sheet = 2;
+  repeated CampaignBudgetStatus budget_statuses = 3;
+  double dynamic_ad_load = 4;
+  double total_ms = 5;
+}
+
+message AdChargeRequest {
+  int32 campaign_id = 1;
+  double clearing_cpc = 2;
+  bool is_conversion = 3;
+}
+
+message AdChargeResponse {
+  bool ok = 1;
+  CampaignBudgetStatus updated_campaign = 2;
+}
+
+service AdAuctionService {
+  rpc RunAuctionAndMix(AuctionMixRequest) returns (AuctionMixResponse);
+  rpc ChargeAdClick(AdChargeRequest) returns (AdChargeResponse);
+  rpc GetBudgets(EmptyMsg) returns (AuctionMixResponse);
+}
+
+// ==================== 5. OnlineTrainerService (:50055) ====================
+
+message TrainTriggerRequest {
+  string trigger_source = 1; // "auto_60s_ticker" | "manual_cockpit_button"
+}
+
+message TrainHistoryEntry {
+  string version = 1;
+  string timestamp = 2;
+  string trigger_source = 3;
+  int32 new_positives = 4;
+  int32 new_negatives = 5;
+  int32 replay_samples = 6;
+  double loss_before = 7;
+  double loss_after = 8;
+  double embedding_drift_l2 = 9;
+  double duration_ms = 10;
+}
+
+message TrainStatusResponse {
+  bool triggered = 1;
+  string current_version = 2;
+  int32 seconds_until_next_tick = 3;
+  int32 interval_seconds = 4;
+  int32 pending_samples = 5;
+  string message = 6;
+  repeated TrainHistoryEntry history = 7;
+}
+
+service OnlineTrainerService {
+  rpc TriggerIncrementalTrain(TrainTriggerRequest) returns (TrainStatusResponse);
+  rpc GetTrainerStatus(EmptyMsg) returns (TrainStatusResponse);
+}

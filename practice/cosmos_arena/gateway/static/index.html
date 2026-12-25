@@ -1,0 +1,2215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CosmosArena · Torch-RecHub 微服务实时观测台</title>
+  <style>
+    :root {
+      --bg-canvas: #09090b;
+      --bg-surface: #111114;
+      --bg-elevated: #18181c;
+      --bg-hover: #202027;
+      --bg-active: #272730;
+
+      --border-subtle: rgba(255, 255, 255, 0.07);
+      --border-default: rgba(255, 255, 255, 0.12);
+      --border-strong: rgba(255, 255, 255, 0.22);
+
+      --text-primary: #f4f4f5;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+
+      --emerald: #10b981;
+      --emerald-text: #34d399;
+      --emerald-bg: rgba(16, 185, 129, 0.11);
+
+      --amber: #f59e0b;
+      --amber-text: #fbbf24;
+      --amber-bg: rgba(245, 158, 11, 0.11);
+
+      --indigo: #6366f1;
+      --indigo-text: #a5b4fc;
+      --indigo-bg: rgba(99, 102, 241, 0.12);
+
+      --sky-text: #38bdf8;
+      --sky-bg: rgba(56, 189, 248, 0.11);
+
+      --violet-text: #c084fc;
+      --violet-bg: rgba(192, 132, 252, 0.11);
+
+      --rose-text: #fb7185;
+      --rose-bg: rgba(244, 63, 94, 0.11);
+
+      --cyan-text: #2dd4bf;
+      --cyan-bg: rgba(45, 212, 191, 0.11);
+
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-mono: "JetBrains Mono", "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      font-variant-numeric: tabular-nums;
+      overflow-x: hidden;
+    }
+
+    button, input {
+      font-family: inherit;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+    }
+
+    button:focus-visible {
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.18);
+    }
+
+    svg {
+      flex-shrink: 0;
+    }
+
+    /* ─── Minimalist Top Navigation ─── */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      height: 58px;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: rgba(9, 9, 11, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: linear-gradient(145deg, #1d1d24, #121216);
+      border: 1px solid var(--border-default);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 14.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .brand-sep {
+      color: var(--border-strong);
+      font-weight: 300;
+    }
+
+    .brand-sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mesh-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.7);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .telemetry-capsule {
+      display: inline-flex;
+      align-items: center;
+      height: 34px;
+      padding: 0 13px;
+      border-radius: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      gap: 11px;
+    }
+
+    .cap-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .cap-item strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .cap-item.ver-highlight strong {
+      color: var(--emerald-text);
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .cap-item.flash {
+      animation: ver-flash 1.4s ease 2;
+    }
+
+    @keyframes ver-flash {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .cap-div {
+      width: 1px;
+      height: 13px;
+      background: var(--border-subtle);
+    }
+
+    .btn-ghost {
+      cursor: pointer;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-ghost:hover {
+      color: var(--text-primary);
+      background: var(--bg-elevated);
+      border-color: var(--border-default);
+    }
+
+    .btn-ghost.active {
+      color: var(--text-primary);
+      background: var(--bg-elevated);
+      border-color: var(--border-strong);
+    }
+
+    .btn-cta {
+      cursor: pointer;
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: #f4f4f5;
+      color: #09090b;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-cta:hover {
+      background: #ffffff;
+      transform: translateY(-0.5px);
+    }
+
+    .btn-cta:disabled {
+      opacity: 0.55;
+      cursor: wait;
+      transform: none;
+    }
+
+    /* ─── Collapsible Quick Guide Drawer ─── */
+    .guide-drawer {
+      display: none;
+      max-width: 1520px;
+      margin: 14px auto 0;
+      padding: 0 28px;
+    }
+
+    .guide-drawer.open {
+      display: block;
+    }
+
+    .guide-inner {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: 12px;
+      padding: 14px 18px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr) auto;
+      gap: 18px;
+      align-items: start;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .guide-step-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--indigo-text);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 3px;
+    }
+
+    .guide-step-title {
+      color: var(--text-primary);
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    /* ─── Main Two-Column Architectural Layout ─── */
+    .workspace {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 22px 28px 48px;
+      display: grid;
+      grid-template-columns: minmax(0, 52fr) minmax(0, 48fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .workspace > section {
+      min-width: 0;
+    }
+
+    @media (max-width: 1100px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .topbar {
+        height: auto;
+        padding: 12px 18px;
+        flex-wrap: wrap;
+      }
+      .brand-sub {
+        display: none;
+      }
+      .guide-inner {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ─── LEFT PANE: Persona Switcher with Vector SVG Avatars ─── */
+    .persona-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 11px;
+    }
+
+    .persona-pills {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      flex: 1;
+      min-width: 0;
+      background: var(--bg-surface);
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    @media (max-width: 680px) {
+      .persona-pills {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .p-pill {
+      cursor: pointer;
+      min-width: 0;
+      height: 42px;
+      padding: 0 9px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.15s ease;
+    }
+
+    .p-pill:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .p-pill.active {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border-color: var(--border-default);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.32);
+    }
+
+    .p-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--bg-active);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .p-pill.active .p-avatar {
+      background: var(--p-tint-bg, rgba(255, 255, 255, 0.14));
+      color: var(--p-tint-fg, #f4f4f5);
+    }
+
+    .p-label-wrap {
+      min-width: 0;
+      text-align: left;
+      line-height: 1.22;
+    }
+
+    .p-short-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: block;
+    }
+
+    .p-role-tag {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: block;
+    }
+
+    /* Compact Context & History Strip */
+    .context-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 13px;
+      margin-bottom: 11px;
+      border-radius: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .history-flow {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .ctx-label {
+      color: var(--text-muted);
+      font-weight: 500;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-right: 2px;
+    }
+
+    .h-tag {
+      font-size: 11.5px;
+      padding: 2px 8px;
+      border-radius: 5px;
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .h-tag.dislike {
+      background: var(--rose-bg);
+      color: var(--rose-text);
+    }
+
+    .reset-link {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+
+    .reset-link:hover {
+      color: var(--text-primary);
+      background: var(--bg-elevated);
+    }
+
+    /* Search & View Mode Toolbar */
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 38px;
+      padding: 0 34px 0 36px;
+      border-radius: 9px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 13px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-input:focus {
+      border-color: var(--border-strong);
+      background: var(--bg-elevated);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .search-clear.visible {
+      display: inline-flex;
+    }
+
+    .search-clear:hover {
+      color: var(--text-primary);
+      background: var(--bg-active);
+    }
+
+    .tool-btn {
+      cursor: pointer;
+      height: 38px;
+      padding: 0 13px;
+      border-radius: 9px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .tool-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--border-default);
+      background: var(--bg-elevated);
+    }
+
+    .tool-btn.xray-on {
+      color: var(--text-primary);
+      background: var(--bg-elevated);
+      border-color: var(--border-strong);
+    }
+
+    /* Quick-Search & Live Algorithm Cause-Effect Bar */
+    .subbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 13px;
+      flex-wrap: wrap;
+    }
+
+    .quick-queries {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .q-chip {
+      cursor: pointer;
+      border: 1px solid var(--border-subtle);
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      transition: all 0.14s ease;
+    }
+
+    .q-chip:hover, .q-chip.active {
+      color: var(--text-primary);
+      background: var(--bg-elevated);
+      border-color: var(--border-default);
+    }
+
+    .algo-signal {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      padding: 3px 10px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .algo-signal strong {
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    /* ─── Minimalist Feed Cards with Category Vector Tiles ─── */
+    .feed-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .feed-card {
+      position: relative;
+      padding: 16px 18px;
+      border-radius: 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .feed-card:hover {
+      border-color: var(--border-default);
+      background: #141419;
+    }
+
+    .feed-card:active {
+      background: #17171d;
+    }
+
+    .feed-card.is-ad {
+      border-color: rgba(245, 158, 11, 0.22);
+    }
+
+    .feed-card.is-ad:hover {
+      border-color: rgba(245, 158, 11, 0.38);
+    }
+
+    .card-body-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .cate-icon-tile {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .card-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .card-meta-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+
+    .meta-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .slot-num {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .cate-label {
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .tag-pill {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 1px 7px;
+      border-radius: 5px;
+      line-height: 1.5;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .tag-ad {
+      background: var(--amber-bg);
+      color: var(--amber-text);
+    }
+
+    .tag-cold {
+      background: var(--indigo-bg);
+      color: var(--indigo-text);
+    }
+
+    .tag-up {
+      background: var(--emerald-bg);
+      color: var(--emerald-text);
+      font-weight: 600;
+    }
+
+    .card-price {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.45;
+      margin-bottom: 5px;
+    }
+
+    .card-reason {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      margin-bottom: 13px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .card-reason strong {
+      color: #d4d4d8;
+      font-weight: 500;
+    }
+
+    .att-mini-bar {
+      display: inline-flex;
+      align-items: center;
+      width: 34px;
+      height: 4px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.09);
+      overflow: hidden;
+      vertical-align: middle;
+    }
+
+    .att-mini-fill {
+      height: 100%;
+      border-radius: 3px;
+      background: var(--indigo-text);
+    }
+
+    /* Optional X-Ray Technical Drawer */
+    .xray-drawer {
+      display: none;
+      margin: -3px 0 13px;
+      padding: 8px 11px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .show-xray .xray-drawer {
+      display: block;
+    }
+
+    .xray-drawer span.hl {
+      color: var(--text-secondary);
+    }
+
+    /* Comfortable Action Footer */
+    .card-footer {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .action-btn {
+      cursor: pointer;
+      height: 35px;
+      padding: 0 16px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.14s ease;
+      user-select: none;
+    }
+
+    .action-btn.primary-view {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-default);
+      color: var(--text-primary);
+    }
+
+    .action-btn.primary-view:hover {
+      background: var(--bg-active);
+      border-color: var(--border-strong);
+    }
+
+    .action-btn.convert-buy {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.24);
+      color: var(--emerald-text);
+    }
+
+    .action-btn.convert-buy:hover {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(52, 211, 153, 0.45);
+    }
+
+    .action-btn.quiet-dislike {
+      margin-left: auto;
+      padding: 0 11px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+    }
+
+    .action-btn.quiet-dislike:hover {
+      color: var(--rose-text);
+      background: var(--rose-bg);
+    }
+
+    /* ─── RIGHT PANE: Sticky Architectural Telemetry Inspector ─── */
+    .inspector-shell {
+      position: sticky;
+      top: 74px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    @media (max-width: 1100px) {
+      .inspector-shell {
+        position: static;
+      }
+    }
+
+    /* 4-KPI Summary Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    @media (max-width: 560px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .kpi-cell {
+      padding: 14px 15px;
+      border-right: 1px solid var(--border-subtle);
+    }
+
+    .kpi-cell:last-child {
+      border-right: none;
+    }
+
+    .kpi-label {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .kpi-val {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Segmented Inspector Tab Bar */
+    .insp-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.01);
+    }
+
+    .insp-tab {
+      cursor: pointer;
+      height: 33px;
+      padding: 0 13px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.14s ease;
+    }
+
+    .insp-tab:hover {
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .insp-tab.active {
+      color: var(--text-primary);
+      background: var(--bg-elevated);
+    }
+
+    .tab-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      display: none;
+    }
+
+    .tab-dot.show {
+      display: inline-block;
+    }
+
+    .insp-body {
+      padding: 18px;
+    }
+
+    .insp-pane {
+      display: none;
+    }
+
+    .insp-pane.active {
+      display: block;
+    }
+
+    .section-caption {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 11px;
+    }
+
+    /* Tab 1: gRPC Trace List & Recall Channels */
+    .trace-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .trace-item {
+      padding: 11px 13px;
+      border-radius: 9px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .trace-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+
+    .trace-svc-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .svc-icon-box {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-secondary);
+    }
+
+    .trace-svc {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .trace-rpc {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-left: 4px;
+    }
+
+    .trace-metrics {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .trace-metrics span.bytes {
+      color: var(--text-muted);
+      margin-left: 6px;
+    }
+
+    .slim-track {
+      height: 3px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+      margin-bottom: 7px;
+    }
+
+    .slim-fill {
+      height: 100%;
+      border-radius: 3px;
+      background: linear-gradient(90deg, #818cf8, #e4e4e7);
+      transition: width 0.25s ease;
+    }
+
+    .trace-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .channel-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .ch-card {
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+
+    .ch-name {
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ch-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--indigo-text);
+    }
+
+    .ch-stat {
+      font-family: var(--font-mono);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    /* Tab 2 & 3: Minimalist Data Tables */
+    .clean-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .clean-table th {
+      text-align: left;
+      font-weight: 500;
+      color: var(--text-muted);
+      padding: 8px 8px;
+      border-bottom: 1px solid var(--border-subtle);
+      white-space: nowrap;
+    }
+
+    .clean-table td {
+      padding: 10px 8px;
+      color: var(--text-secondary);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      white-space: nowrap;
+    }
+
+    .clean-table tr.row-win td {
+      color: var(--text-primary);
+      background: rgba(245, 158, 11, 0.04);
+    }
+
+    .empty-state {
+      padding: 28px 18px;
+      text-align: center;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      line-height: 1.7;
+    }
+
+    /* Budget Grid */
+    .budget-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 560px) {
+      .budget-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .budget-item {
+      padding: 11px 13px;
+      border-radius: 9px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      font-size: 12px;
+    }
+
+    .budget-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 7px;
+    }
+
+    .budget-adv {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .budget-lambda {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+    }
+
+    .budget-meta {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-muted);
+      font-size: 11px;
+      margin-top: 6px;
+    }
+
+    /* Minimalist Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 100;
+      max-width: 390px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: #18181d;
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      line-height: 1.55;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand-group">
+      <span class="brand-mark" aria-hidden="true">
+        <!-- Orbital Constellation Mark -->
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"></circle>
+          <ellipse cx="12" cy="12" rx="10" ry="4.4" transform="rotate(-28 12 12)"></ellipse>
+          <path d="M18.5 5.5a9 9 0 0 1 0 13M5.5 18.5a9 9 0 0 1 0-13" stroke-opacity="0.55"></path>
+        </svg>
+      </span>
+      <span class="brand-name">CosmosArena</span>
+      <span class="brand-sep">/</span>
+      <span class="brand-sub">Torch-RecHub 算法底座 · 5 路 gRPC 微服务网格</span>
+      <span class="mesh-status"><span class="status-dot"></span>50051–50055 在线</span>
+    </div>
+
+    <div class="topbar-right">
+      <div class="telemetry-capsule">
+        <span id="verPill" class="cap-item ver-highlight">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+            <polyline points="2 17 12 22 22 17"></polyline>
+            <polyline points="2 12 12 17 22 12"></polyline>
+          </svg>
+          模型 <strong>v1</strong>
+        </span>
+        <span class="cap-div"></span>
+        <span class="cap-item">待学样本 <strong id="sampleCount">0</strong></span>
+        <span class="cap-div"></span>
+        <span class="cap-item">自动热更 <strong id="timerCount">60s</strong></span>
+      </div>
+
+      <button id="btnGuide" class="btn-ghost" onclick="toggleGuide()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+        </svg>
+        实验指引
+      </button>
+
+      <button id="btnTrainNow" class="btn-cta" onclick="triggerIncrementalNow()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+        </svg>
+        立即微调热切
+      </button>
+    </div>
+  </header>
+
+  <!-- Collapsible Quick Guide Drawer -->
+  <div id="guideDrawer" class="guide-drawer">
+    <div class="guide-inner">
+      <div>
+        <div class="guide-step-num">Step 01 · 0s 特征流反馈</div>
+        <div class="guide-step-title">切换至「漫游者 · 冷启新客」</div>
+        <div>挑选 2–3 件同品类商品（如露营装备）直接点击卡片或「浏览 / 购买」，观察实时序列写入与双层 DIN 注意力归因即时生效。</div>
+      </div>
+      <div>
+        <div class="guide-step-num">Step 02 · 60s 参数流热切</div>
+        <div class="guide-step-title">等待倒计时或点「立即微调热切」</div>
+        <div>后台克隆影子权重完成 1:3 经验回放微调，无锁切换至 v2，卡片浮现「新模型 +N」晋升标记，右侧可查 Loss 跌幅与向量漂移。</div>
+      </div>
+      <div>
+        <div class="guide-step-num">Step 03 · 搜推交替与 PID 控速</div>
+        <div class="guide-step-title">快捷词检索 & 广告预算削峰</div>
+        <div>点击快捷搜索词体验 BM25+向量 RRF 融合；连续购买「广告」商品，在右侧「广告竞价与预算」观察 GSP 二价扣费与 PID λ 降档让位。</div>
+      </div>
+      <button class="btn-ghost" onclick="toggleGuide()" aria-label="关闭指引">收起</button>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+    <!-- LEFT: User Persona & Feed -->
+    <section>
+      <div class="persona-bar">
+        <div id="personaTabs" class="persona-pills"></div>
+      </div>
+
+      <div class="context-strip">
+        <div id="historyFlow" class="history-flow">
+          <span class="ctx-label">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            最近浏览
+          </span>
+          <span style="color:var(--text-muted);">加载中…</span>
+        </div>
+        <button class="reset-link" onclick="resetCurrentPersona()" title="重置当前角色记忆与沙盒广告预算状态">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+          重置记忆
+        </button>
+      </div>
+
+      <div class="toolbar-row">
+        <div class="search-box">
+          <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            id="searchInput"
+            class="search-input"
+            type="text"
+            placeholder="搜索商品体验 BM25 + 向量融合（如：三体、键盘、露营、咖啡）"
+            oninput="syncClearBtn()"
+            onkeydown="if(event.key==='Enter') loadFeed(false)"
+          />
+          <button id="btnClearSearch" class="search-clear" onclick="clearSearch()" title="清空搜索返回推荐流">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <button class="tool-btn" onclick="manualRefreshFeed()" title="施加短期曝光疲劳衰减，从 32 候选中轮换新商品上浮">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <polyline points="1 20 1 14 7 14"></polyline>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+          </svg>
+          换一刷
+        </button>
+
+        <button id="btnXray" class="tool-btn" onclick="toggleXray()" title="展开或收起卡片底层的 Semantic ID、召回通道与校准前后概率">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16 18 22 12 16 6"></polyline>
+            <polyline points="8 6 2 12 8 18"></polyline>
+          </svg>
+          算法透视
+        </button>
+      </div>
+
+      <!-- Quick Search Chips + Live Algorithmic Alternation Signal -->
+      <div class="subbar-row">
+        <div class="quick-queries">
+          <span>快捷检索</span>
+          <button type="button" class="q-chip" onclick="applyQuickQuery('三体')">三体</button>
+          <button type="button" class="q-chip" onclick="applyQuickQuery('机械键盘')">机械键盘</button>
+          <button type="button" class="q-chip" onclick="applyQuickQuery('露营帐篷')">露营帐篷</button>
+          <button type="button" class="q-chip" onclick="applyQuickQuery('手冲咖啡')">手冲咖啡</button>
+        </div>
+        <div id="algoSignalBar" class="algo-signal">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--emerald-text)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+          </svg>
+          <span>个性化信息流就绪</span>
+        </div>
+      </div>
+
+      <div id="feedList" class="feed-list"></div>
+    </section>
+
+    <!-- RIGHT: Unified Sticky Telemetry Inspector -->
+    <section>
+      <div class="inspector-shell">
+        <div class="kpi-grid">
+          <div class="kpi-cell">
+            <div class="kpi-label">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--sky-text)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+              </svg>
+              端到端耗时
+            </div>
+            <div id="kpiLatency" class="kpi-val">-- ms</div>
+            <div class="kpi-sub">4-Hop gRPC</div>
+          </div>
+
+          <div class="kpi-cell">
+            <div class="kpi-label">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--emerald-text)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                <line x1="12" y1="22.08" x2="12" y2="12"></line>
+              </svg>
+              活跃模型
+            </div>
+            <div id="kpiVersion" class="kpi-val">v1</div>
+            <div class="kpi-sub">校准 PCOC 1.00</div>
+          </div>
+
+          <div class="kpi-cell">
+            <div class="kpi-label">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--indigo-text)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+                <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+              </svg>
+              待学样本池
+            </div>
+            <div id="kpiSamples" class="kpi-val">0</div>
+            <div id="kpiNextTick" class="kpi-sub">60s 自动微调</div>
+          </div>
+
+          <div class="kpi-cell">
+            <div class="kpi-label">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--amber-text)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="1" x2="12" y2="23"></line>
+                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+              </svg>
+              动态广告负载
+            </div>
+            <div id="kpiAdLoad" class="kpi-val">0%</div>
+            <div id="kpiAdWins" class="kpi-sub">0 席竞价胜出</div>
+          </div>
+        </div>
+
+        <div class="insp-tabs" role="tablist">
+          <button id="tabBtnRpc" class="insp-tab active" onclick="switchInspectorTab('rpc')">
+            <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="2" width="6" height="6" rx="1"></rect>
+              <rect x="16" y="2" width="6" height="6" rx="1"></rect>
+              <rect x="9" y="16" width="6" height="6" rx="1"></rect>
+              <path d="M5 8v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8M12 13v3"></path>
+            </svg>
+            调用链与召回
+          </button>
+
+          <button id="tabBtnTrain" class="insp-tab" onclick="switchInspectorTab('train')">
+            <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"></path>
+            </svg>
+            增量学习演进
+            <span id="dotTrain" class="tab-dot" style="background:var(--emerald);"></span>
+          </button>
+
+          <button id="tabBtnAds" class="insp-tab" onclick="switchInspectorTab('ads')">
+            <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3v18M3 9l9-4 9 4M6 10l-3 6h6l-3-6zM18 10l-3 6h6l-3-6z"></path>
+            </svg>
+            广告竞价与预算
+            <span id="dotAds" class="tab-dot" style="background:var(--amber);"></span>
+          </button>
+        </div>
+
+        <div class="insp-body">
+          <!-- Tab 1: gRPC Waterfall & Recall Breakdown -->
+          <div id="paneRpc" class="insp-pane active">
+            <div class="section-caption">
+              <span>gRPC 微服务四跳瀑布流</span>
+              <span>Protobuf 线缆字节计量</span>
+            </div>
+            <div id="rpcWaterfall" class="trace-list"></div>
+
+            <div class="section-caption" style="margin-top: 18px;">
+              <span>多路召回候选分布 (:50052)</span>
+              <span id="recallTotalLabel">合并去重 32 条</span>
+            </div>
+            <div id="channelGrid" class="channel-grid"></div>
+          </div>
+
+          <!-- Tab 2: 60s Online Incremental Learning -->
+          <div id="paneTrain" class="insp-pane">
+            <div class="section-caption">
+              <span>流式经验回放微调记录 (:50055)</span>
+              <span id="trainerMsg" style="color:var(--emerald-text);">值守中</span>
+            </div>
+            <div id="trainHistoryBox">
+              <div class="empty-state">
+                当前运行初始权重 <strong>v1</strong>。<br/>
+                在左侧浏览、购买或标记不感兴趣后，系统每 60 秒（或点击右上角「立即微调热切」）将按 1:3 混入历史回放样本微调 Torch-RecHub，并通过双缓冲指针实现零停机热切换。
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 3: GSP Second-Price Ad Auction & PID Pacing -->
+          <div id="paneAds" class="insp-pane">
+            <div class="section-caption">
+              <span>GSP 广义二价实时竞价单 (:50054)</span>
+              <span>eCPM = λ · CPA · pCTCVR · 1000</span>
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="clean-table">
+                <thead>
+                  <tr>
+                    <th>广告主</th>
+                    <th>目标 CPA</th>
+                    <th>pCTR / pCVR</th>
+                    <th>PID λ</th>
+                    <th>有效 eCPM</th>
+                    <th>二价 CPC</th>
+                    <th>状态</th>
+                  </tr>
+                </thead>
+                <tbody id="auctionTbody"></tbody>
+              </table>
+            </div>
+
+            <div class="section-caption" style="margin-top: 18px;">
+              <span>广告计划日预算与离散 PID 控速</span>
+              <span>消费突增时 λ 自动下调削峰让位</span>
+            </div>
+            <div id="budgetGrid" class="budget-grid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    let currentUserId = 101;
+    let personasList = [];
+    let currentImpressedIds = [];
+    let countdownSec = 60;
+    let xrayEnabled = false;
+    let activeInspectorTab = "rpc";
+
+    /* Bespoke Vector SVG Icons for Personas */
+    const PERSONA_META = {
+      101: {
+        shortName: "阿哲",
+        tag: "数码桌搭",
+        bg: "var(--sky-bg)",
+        fg: "var(--sky-text)",
+        svg: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>`,
+      },
+      102: {
+        shortName: "林溪",
+        tag: "科幻算法",
+        bg: "var(--violet-bg)",
+        fg: "var(--violet-text)",
+        svg: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>`,
+      },
+      103: {
+        shortName: "大川",
+        tag: "山野露营",
+        bg: "var(--emerald-bg)",
+        fg: "var(--emerald-text)",
+        svg: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 3 4 8 5-5 5 15H2L8 3z"></path></svg>`,
+      },
+      104: {
+        shortName: "小满",
+        tag: "萌宠家居",
+        bg: "var(--rose-bg)",
+        fg: "var(--rose-text)",
+        svg: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5c.67 0 1.35.09 2 .26 1.78-2 5.03-2.84 6.42-2.26 1.4.58-.42 7-.42 7 .57 1.07 1 2.24 1 3.44C21 17.9 16.97 21 12 21s-9-3-9-7.56c0-1.25.5-2.4 1-3.44 0 0-1.89-6.42-.5-7 1.39-.58 4.72.23 6.5 2.23A9.04 9.04 0 0 1 12 5Z"></path><path d="M8 14v.5M16 14v.5M11.25 16.25h1.5L12 17l-.75-.75Z"></path></svg>`,
+      },
+      105: {
+        shortName: "漫游者",
+        tag: "冷启新客",
+        bg: "var(--cyan-bg)",
+        fg: "var(--cyan-text)",
+        svg: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20h10M10 20c5.5-2.5.8-6.4 3-10"></path><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"></path><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"></path></svg>`,
+      },
+    };
+
+    /* Bespoke Vector SVG Icons for 6 Product Categories */
+    const CATEGORY_VISUALS = {
+      1: {
+        bg: "var(--sky-bg)",
+        fg: "var(--sky-text)",
+        svg: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"></rect><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"></path></svg>`,
+      },
+      2: {
+        bg: "var(--violet-bg)",
+        fg: "var(--violet-text)",
+        svg: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path><path d="m12 7 1.2 2.6L16 10.8l-2.8 1.2L12 14.6l-1.2-2.6L8 10.8l2.8-1.2z"></path></svg>`,
+      },
+      3: {
+        bg: "var(--emerald-bg)",
+        fg: "var(--emerald-text)",
+        svg: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 21 14 3M20.5 21 10 3M15.5 21 12 15l-3.5 6M2 21h20"></path></svg>`,
+      },
+      4: {
+        bg: "var(--amber-bg)",
+        fg: "var(--amber-text)",
+        svg: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"></path><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"></path><line x1="6" y1="2" x2="6" y2="4"></line><line x1="10" y1="2" x2="10" y2="4"></line><line x1="14" y1="2" x2="14" y2="4"></line></svg>`,
+      },
+      5: {
+        bg: "var(--rose-bg)",
+        fg: "var(--rose-text)",
+        svg: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="4" r="2"></circle><circle cx="18" cy="8" r="2"></circle><circle cx="20" cy="16" r="2"></circle><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"></path></svg>`,
+      },
+      6: {
+        bg: "var(--cyan-bg)",
+        fg: "var(--cyan-text)",
+        svg: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>`,
+      },
+    };
+
+    /* Bespoke Vector SVG Icons for 4 gRPC Microservice Hops */
+    const SERVICE_ICONS = [
+      `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--sky-text)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"></path></svg>`,
+      `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--indigo-text)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>`,
+      `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--violet-text)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>`,
+      `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--amber-text)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 9l9-4 9 4M6 10l-3 6h6l-3-6zM18 10l-3 6h6l-3-6z"></path></svg>`,
+    ];
+
+    const CHANNEL_LABELS = {
+      DSSM_Faiss_Vector: "DSSM 协同向量",
+      "HSTU_&_RQVAE_Generative": "HSTU / RQVAE 生成式",
+      RQVAE_ColdStart_Explore: "RQVAE 冷启探索",
+      BM25_Lexical_RRF: "BM25 词法融合",
+      Ad_DNF_Targeting: "广告定向匹配",
+    };
+
+    function setAlgoSignal(html, accentColor = "var(--emerald-text)") {
+      const bar = document.getElementById("algoSignalBar");
+      bar.innerHTML = `
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="${accentColor}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+        </svg>
+        <span>${html}</span>
+      `;
+    }
+
+    function showToast(html, duration = 3200) {
+      const el = document.getElementById("toast");
+      el.innerHTML = html;
+      el.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), duration);
+    }
+
+    function toggleGuide() {
+      const drawer = document.getElementById("guideDrawer");
+      const btn = document.getElementById("btnGuide");
+      const open = drawer.classList.toggle("open");
+      btn.classList.toggle("active", open);
+    }
+
+    function toggleXray() {
+      xrayEnabled = !xrayEnabled;
+      document.getElementById("btnXray").classList.toggle("xray-on", xrayEnabled);
+      document.getElementById("feedList").classList.toggle("show-xray", xrayEnabled);
+    }
+
+    function switchInspectorTab(tab) {
+      activeInspectorTab = tab;
+      document.getElementById("tabBtnRpc").classList.toggle("active", tab === "rpc");
+      document.getElementById("tabBtnTrain").classList.toggle("active", tab === "train");
+      document.getElementById("tabBtnAds").classList.toggle("active", tab === "ads");
+
+      document.getElementById("paneRpc").classList.toggle("active", tab === "rpc");
+      document.getElementById("paneTrain").classList.toggle("active", tab === "train");
+      document.getElementById("paneAds").classList.toggle("active", tab === "ads");
+
+      if (tab === "train") document.getElementById("dotTrain").classList.remove("show");
+      if (tab === "ads") document.getElementById("dotAds").classList.remove("show");
+    }
+
+    function syncClearBtn() {
+      const val = document.getElementById("searchInput").value.trim();
+      document.getElementById("btnClearSearch").classList.toggle("visible", val.length > 0);
+      document.querySelectorAll(".q-chip").forEach(btn => {
+        btn.classList.toggle("active", btn.textContent === val);
+      });
+    }
+
+    function applyQuickQuery(q) {
+      const inp = document.getElementById("searchInput");
+      if (inp.value.trim() === q) {
+        clearSearch();
+        return;
+      }
+      inp.value = q;
+      syncClearBtn();
+      setAlgoSignal(`搜推双模态激活 · <strong>BM25 词法 + 向量 RRF</strong> 合流检索「${q}」`, "var(--sky-text)");
+      loadFeed(false);
+    }
+
+    function clearSearch() {
+      document.getElementById("searchInput").value = "";
+      syncClearBtn();
+      setAlgoSignal("已退出搜索模态 · 恢复个性化多路推荐流", "var(--emerald-text)");
+      loadFeed(false);
+    }
+
+    async function manualRefreshFeed() {
+      setAlgoSignal("曝光疲劳衰减生效 · 从 32 候选池中<strong>探索轮换</strong>新一批高潜商品", "var(--indigo-text)");
+      await loadFeed(true);
+    }
+
+    function formatBytes(b) {
+      return b >= 1024 ? `${(b / 1024).toFixed(1)} KB` : `${b} B`;
+    }
+
+    async function bootstrap() {
+      const res = await fetch("/api/bootstrap");
+      const data = await res.json();
+      personasList = data.personas || [];
+      renderPersonaTabs();
+      updateTrainerState(data.trainer);
+      await loadFeed(false);
+      connectSSE();
+      setInterval(tickLocalCountdown, 1000);
+    }
+
+    function renderPersonaTabs() {
+      const box = document.getElementById("personaTabs");
+      box.innerHTML = personasList.map(p => {
+        const meta = PERSONA_META[p.user_id] || {
+          shortName: p.name,
+          tag: p.archetype.slice(0, 4),
+          bg: "var(--indigo-bg)",
+          fg: "var(--indigo-text)",
+          svg: PERSONA_META[101].svg,
+        };
+        const isActive = p.user_id === currentUserId;
+        return `
+          <button
+            type="button"
+            class="p-pill ${isActive ? 'active' : ''}"
+            style="--p-tint-bg:${meta.bg}; --p-tint-fg:${meta.fg};"
+            onclick="switchPersona(${p.user_id})"
+            title="${p.name} — ${p.bio}"
+          >
+            <span class="p-avatar">${meta.svg}</span>
+            <span class="p-label-wrap">
+              <span class="p-short-name">${meta.shortName}</span>
+              <span class="p-role-tag">${meta.tag}</span>
+            </span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    async function switchPersona(uid) {
+      currentUserId = uid;
+      renderPersonaTabs();
+      const meta = PERSONA_META[uid];
+      if (meta) {
+        setAlgoSignal(
+          uid === 105
+            ? `已切换至 <strong>漫游者（零历史新客）</strong> · 启用 RQ-VAE 跨簇冷启探索`
+            : `已切换至 <strong>${meta.shortName}（${meta.tag}）</strong> · 实时加载专属序列与画像`,
+          "var(--emerald-text)"
+        );
+      }
+      await loadFeed(false);
+    }
+
+    async function loadFeed(isRefresh = false) {
+      const rawQ = document.getElementById("searchInput").value.trim();
+      const q = encodeURIComponent(rawQ);
+      const refFlag = isRefresh ? "&refresh=1" : "";
+      const res = await fetch(`/api/feed?user_id=${currentUserId}&q=${q}${refFlag}`);
+      const data = await res.json();
+
+      if (rawQ && !isRefresh) {
+        setAlgoSignal(`搜推双模态激活 · <strong>BM25 词法 + 向量 RRF</strong> 合流检索「${rawQ}」`, "var(--sky-text)");
+      }
+
+      currentImpressedIds = data.cards.map(c => c.item_id);
+      renderContextStrip(data.persona, data.history);
+      renderFeedCards(data.cards);
+      renderRpcAndChannels(data.rpc_spans, data.channel_stats, data.e2e_ms);
+      renderAuctionAndBudgets(data.auction_sheet, data.budgets, data.cards);
+      updateTrainerState(data.trainer);
+    }
+
+    function renderContextStrip(persona, history) {
+      const flow = document.getElementById("historyFlow");
+      const clockSvg = `
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+      `;
+      const itemsHtml = history.length
+        ? history.slice(0, 5).map(h => `<span class="h-tag">${h.title}</span>`).join("") +
+          (history.length > 5 ? `<span style="color:var(--text-muted);font-size:11px;">+${history.length - 5}</span>` : "")
+        : `<span style="color:var(--text-muted);">空白冷启动序列 — 点击下方任意商品卡片注入首个兴趣信号</span>`;
+
+      const dislikeHtml = (persona.disliked_cates && persona.disliked_cates.length)
+        ? persona.disliked_cates.map(c => `<span class="h-tag dislike">已压制 · ${c}</span>`).join("")
+        : "";
+
+      flow.innerHTML = `<span class="ctx-label">${clockSvg}最近浏览</span>${itemsHtml}${dislikeHtml}`;
+    }
+
+    function cleanProductTitle(raw) {
+      return (raw || "").replace(/\s*\[推广\]\s*$/, "");
+    }
+
+    function renderFeedCards(cards) {
+      const box = document.getElementById("feedList");
+      box.classList.toggle("show-xray", xrayEnabled);
+
+      if (!cards.length) {
+        box.innerHTML = `<div class="empty-state">未找到匹配商品，请清空搜索词或重置当前角色记忆。</div>`;
+        return;
+      }
+
+      box.innerHTML = cards.map(c => {
+        const slotStr = String(c.slot).padStart(2, "0");
+        const vis = CATEGORY_VISUALS[c.cate_id] || CATEGORY_VISUALS[1];
+
+        const adTag = c.is_ad_slot
+          ? `<span class="tag-pill tag-ad">广告 · ${c.advertiser_name}</span>`
+          : "";
+        const coldTag = c.is_new_cold_item
+          ? `<span class="tag-pill tag-cold">冷启新品</span>`
+          : "";
+
+        let rankTag = "";
+        if (c.rank_delta !== null && c.rank_delta > 0) {
+          rankTag = `<span class="tag-pill tag-up">${c.version_changed ? '新模型' : '晋升'} +${c.rank_delta}</span>`;
+        } else if (c.is_newly_surfaced && c.version_changed) {
+          rankTag = `<span class="tag-pill tag-up">新模型召回</span>`;
+        }
+
+        let reasonHtml = "";
+        if (c.is_ad_slot) {
+          reasonHtml = `GSP 二价竞价胜出 · 有效 eCPM <strong>¥${c.ecpm.toFixed(1)}</strong> · 点击扣费 <strong>¥${c.clearing_cpc.toFixed(2)}</strong>`;
+        } else if (c.din_attention && c.din_attention.length) {
+          const topHit = c.din_attention[0];
+          const wPct = Math.min(100, Math.max(8, Math.round(topHit.weight * 100)));
+          reasonHtml = `
+            <span>因浏览过 <strong>${topHit.title}</strong></span>
+            <span class="att-mini-bar" title="DIN 目标注意力权重 ${wPct}%"><span class="att-mini-fill" style="width:${wPct}%;"></span></span>
+            <span>(${wPct}%) · 预估点击率 <strong>${(c.pctr * 100).toFixed(1)}%</strong></span>
+          `;
+        } else {
+          reasonHtml = `<span>${c.rerank_reason} · 预估点击率 <strong>${(c.pctr * 100).toFixed(1)}%</strong></span>`;
+        }
+
+        const xrayLine = `Semantic ID <span class="hl">${c.semantic_id}</span> · 通道 <span class="hl">${c.channels.join(" / ")}</span> · 原始分 ${c.raw_ctr.toFixed(3)} → 校准 pCTR <span class="hl">${(c.pctr * 100).toFixed(1)}%</span> · pCVR ${(c.pcvr * 100).toFixed(1)}% · 效用 ${c.utility.toFixed(3)}`;
+        const safeTitle = cleanProductTitle(c.title).replace(/'/g, "");
+
+        return `
+          <article
+            class="feed-card ${c.is_ad_slot ? 'is-ad' : ''}"
+            onclick="sendInteract(${c.item_id}, 'click', ${c.is_ad_slot}, ${c.campaign_id}, ${c.clearing_cpc}, '${safeTitle}', '${c.category_name}')"
+          >
+            <div class="card-body-row">
+              <div class="cate-icon-tile" style="background:${vis.bg}; color:${vis.fg};" aria-hidden="true">
+                ${vis.svg}
+              </div>
+
+              <div class="card-main">
+                <div class="card-meta-top">
+                  <div class="meta-left">
+                    <span class="slot-num">${slotStr}</span>
+                    <span class="cate-label">${c.category_name}</span>
+                    ${adTag}
+                    ${coldTag}
+                    ${rankTag}
+                  </div>
+                  <span class="card-price">¥${c.price.toFixed(0)}</span>
+                </div>
+
+                <div class="card-title">${cleanProductTitle(c.title)}</div>
+                <div class="card-reason">${reasonHtml}</div>
+                <div class="xray-drawer">${xrayLine}</div>
+
+                <div class="card-footer" onclick="event.stopPropagation()">
+                  <button
+                    type="button"
+                    class="action-btn primary-view"
+                    onclick="sendInteract(${c.item_id}, 'click', ${c.is_ad_slot}, ${c.campaign_id}, ${c.clearing_cpc}, '${safeTitle}', '${c.category_name}')"
+                  >
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                      <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                    浏览
+                  </button>
+
+                  <button
+                    type="button"
+                    class="action-btn convert-buy"
+                    onclick="sendInteract(${c.item_id}, 'purchase', ${c.is_ad_slot}, ${c.campaign_id}, ${c.clearing_cpc}, '${safeTitle}', '${c.category_name}')"
+                  >
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                      <line x1="3" y1="6" x2="21" y2="6"></line>
+                      <path d="M16 10a4 4 0 0 1-8 0"></path>
+                    </svg>
+                    购买
+                  </button>
+
+                  <button
+                    type="button"
+                    class="action-btn quiet-dislike"
+                    onclick="sendInteract(${c.item_id}, 'dislike', false, 0, 0, '${safeTitle}', '${c.category_name}')"
+                    title="对该类目实施实时负反馈降权"
+                  >
+                    <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
+                    </svg>
+                    不感兴趣
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderRpcAndChannels(spans, channelStats, e2eMs) {
+      document.getElementById("kpiLatency").textContent = `${e2eMs} ms`;
+      const maxMs = Math.max(...spans.map(s => s.latency_ms), 1.0);
+
+      document.getElementById("rpcWaterfall").innerHTML = spans.map((s, idx) => {
+        const pct = Math.max(6, Math.min(100, (s.latency_ms / maxMs) * 100));
+        const cleanHop = s.hop.replace(/^\d+\.\s*/, "");
+        const port = (s.endpoint || "").split(":")[1] || "";
+        const iconSvg = SERVICE_ICONS[idx] || SERVICE_ICONS[0];
+        return `
+          <div class="trace-item">
+            <div class="trace-head">
+              <div class="trace-svc-wrap">
+                <span class="svc-icon-box">${iconSvg}</span>
+                <span class="trace-svc">${cleanHop}</span>
+                <span class="trace-rpc">${s.method} :${port}</span>
+              </div>
+              <div class="trace-metrics">
+                ${s.latency_ms} ms
+                <span class="bytes">${formatBytes(s.req_bytes)} → ${formatBytes(s.resp_bytes)}</span>
+              </div>
+            </div>
+            <div class="slim-track"><div class="slim-fill" style="width:${pct}%;"></div></div>
+            <div class="trace-desc">${s.note}</div>
+          </div>
+        `;
+      }).join("");
+
+      const totalRec = (channelStats || []).reduce((acc, c) => acc + c.count, 0);
+      document.getElementById("recallTotalLabel").textContent = `召回原始命中 ${totalRec} 条`;
+      document.getElementById("channelGrid").innerHTML = (channelStats || []).map(cs => `
+        <div class="ch-card">
+          <span class="ch-name"><span class="ch-dot"></span>${CHANNEL_LABELS[cs.name] || cs.name}</span>
+          <span class="ch-stat">${cs.count} <span style="color:var(--text-muted);font-weight:400;font-size:11px;">(${cs.latency_ms}ms)</span></span>
+        </div>
+      `).join("");
+    }
+
+    function renderAuctionAndBudgets(sheet, budgets, cards) {
+      const adWins = (cards || []).filter(c => c.is_ad_slot).length;
+      const adLoadPct = cards && cards.length ? Math.round((adWins / cards.length) * 100) : 0;
+      document.getElementById("kpiAdLoad").textContent = `${adLoadPct}%`;
+      document.getElementById("kpiAdWins").textContent = `${adWins} 席竞价胜出`;
+
+      document.getElementById("auctionTbody").innerHTML = (sheet || []).map(a => `
+        <tr class="${a.won_slot ? 'row-win' : ''}">
+          <td style="font-weight:500;">${a.advertiser_name}</td>
+          <td>¥${a.target_cpa.toFixed(0)}</td>
+          <td>${(a.pctr * 100).toFixed(1)}% / ${(a.pcvr * 100).toFixed(1)}%</td>
+          <td style="font-family:var(--font-mono); color:${a.pid_lambda < 0.96 ? 'var(--rose-text)' : 'var(--emerald-text)'};">${a.pid_lambda.toFixed(2)}x</td>
+          <td style="font-weight:600;">¥${a.effective_ecpm.toFixed(1)}</td>
+          <td>¥${a.clearing_cpc.toFixed(2)}</td>
+          <td>${a.won_slot ? '<span style="color:var(--amber-text);font-weight:600;">胜出</span>' : '<span style="color:var(--text-muted);">落选</span>'}</td>
+        </tr>
+      `).join("");
+
+      document.getElementById("budgetGrid").innerHTML = (budgets || []).map(b => {
+        const pct = Math.min(100, (b.spent_budget / Math.max(b.daily_budget, 1)) * 100);
+        const throttled = b.pid_lambda < 0.96;
+        const barColor = throttled ? "var(--rose-text)" : "var(--amber)";
+        return `
+          <div class="budget-item">
+            <div class="budget-top">
+              <span class="budget-adv">${b.advertiser_name}</span>
+              <span class="budget-lambda" style="color:${throttled ? 'var(--rose-text)' : 'var(--text-secondary)'};">λ ${b.pid_lambda.toFixed(2)}x</span>
+            </div>
+            <div class="slim-track" style="margin:0;">
+              <div class="slim-fill" style="width:${pct}%; background:${barColor};"></div>
+            </div>
+            <div class="budget-meta">
+              <span>¥${b.spent_budget.toFixed(1)} / ¥${b.daily_budget.toFixed(0)}</span>
+              <span>点击 ${b.clicks} · 转化 ${b.conversions}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updateTrainerState(tr) {
+      if (!tr) return;
+      const layersIcon = `
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+          <polyline points="2 17 12 22 22 17"></polyline>
+          <polyline points="2 12 12 17 22 12"></polyline>
+        </svg>
+      `;
+      const verPill = document.getElementById("verPill");
+      if (verPill.dataset.ver && verPill.dataset.ver !== tr.current_version) {
+        verPill.classList.remove("flash");
+        void verPill.offsetWidth;
+        verPill.classList.add("flash");
+        if (activeInspectorTab !== "train") {
+          document.getElementById("dotTrain").classList.add("show");
+        }
+      }
+      verPill.dataset.ver = tr.current_version;
+      verPill.innerHTML = `${layersIcon}模型 <strong>${tr.current_version}</strong>`;
+
+      document.getElementById("sampleCount").textContent = tr.pending_samples;
+      countdownSec = tr.seconds_until_next_tick;
+      document.getElementById("timerCount").textContent = `${countdownSec}s`;
+
+      document.getElementById("kpiVersion").textContent = tr.current_version;
+      document.getElementById("kpiSamples").textContent = tr.pending_samples;
+      document.getElementById("kpiNextTick").textContent = `${countdownSec}s 后自动微调`;
+
+      if (tr.message) {
+        document.getElementById("trainerMsg").textContent = tr.message.slice(0, 42);
+      }
+
+      if (tr.history && tr.history.length) {
+        document.getElementById("trainHistoryBox").innerHTML = `
+          <div style="overflow-x:auto;">
+            <table class="clean-table">
+              <thead>
+                <tr>
+                  <th>版本</th>
+                  <th>时间</th>
+                  <th>正/负样本 (+回放)</th>
+                  <th>DIN Loss</th>
+                  <th>漂移 ‖ΔW‖₂</th>
+                  <th>耗时</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${tr.history.map(h => `
+                  <tr>
+                    <td style="color:var(--emerald-text);font-weight:600;font-family:var(--font-mono);">${h.version}</td>
+                    <td>${h.timestamp} <span style="color:var(--text-muted);">(${h.trigger_source === 'auto_60s_ticker' ? '自动' : '手动'})</span></td>
+                    <td>+${h.new_positives} / +${h.new_negatives} <span style="color:var(--text-muted);">(+${h.replay_samples})</span></td>
+                    <td>${h.loss_before.toFixed(3)} → <strong style="color:var(--emerald-text);">${h.loss_after.toFixed(3)}</strong></td>
+                    <td style="font-family:var(--font-mono);">${h.embedding_drift_l2.toFixed(3)}</td>
+                    <td>${h.duration_ms} ms</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+    }
+
+    function tickLocalCountdown() {
+      if (countdownSec > 0) {
+        countdownSec -= 1;
+        document.getElementById("timerCount").textContent = `${countdownSec}s`;
+        document.getElementById("kpiNextTick").textContent = `${countdownSec}s 后自动微调`;
+      } else {
+        fetch("/api/status").then(r => r.json()).then(updateTrainerState).catch(() => {});
+      }
+    }
+
+    async function sendInteract(itemId, eventType, isAd, campaignId, clearingCpc, titleText = "", cateName = "") {
+      const res = await fetch("/api/interact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          user_id: currentUserId,
+          item_id: itemId,
+          event_type: eventType,
+          is_ad: isAd,
+          campaign_id: campaignId,
+          clearing_cpc: clearingCpc,
+          impressed_item_ids: currentImpressedIds,
+        }),
+      });
+      const ack = await res.json();
+
+      if (eventType === "click" || eventType === "purchase") {
+        const shortT = titleText.slice(0, 12);
+        const verb = eventType === "purchase" ? "转化购买" : "浏览点击";
+        setAlgoSignal(
+          `0s 特征流生效 · ${verb}「${shortT}」→ <strong>DIN 注意力重聚焦 ${cateName}</strong>`,
+          "var(--emerald-text)"
+        );
+      } else if (eventType === "dislike") {
+        setAlgoSignal(
+          `0s 负反馈生效 · <strong>${cateName}</strong> 类目精排权重 ×0.22 压制`,
+          "var(--rose-text)"
+        );
+      }
+
+      let msg = `<strong style="color:var(--text-primary);">行为已记录</strong> · 待微调样本池 ${ack.pending_samples} 条`;
+      if (ack.ad_charge) {
+        if (activeInspectorTab !== "ads") {
+          document.getElementById("dotAds").classList.add("show");
+        }
+        msg += `<br/><span style="color:var(--amber-text);">GSP 扣费与 PID 调价</span> · ${ack.ad_charge.advertiser_name} 消耗 ¥${ack.ad_charge.spent_budget.toFixed(2)} (λ → ${ack.ad_charge.pid_lambda.toFixed(2)}x)`;
+      }
+      showToast(msg, 2800);
+      await loadFeed(false);
+    }
+
+    async function resetCurrentPersona() {
+      await sendInteract(1, "reset_persona", false, 0, 0);
+      setAlgoSignal("角色记忆与广告沙盒预算已重置回初始基线", "var(--emerald-text)");
+      showToast("已重置当前角色记忆与广告预算状态");
+    }
+
+    async function triggerIncrementalNow() {
+      const btn = document.getElementById("btnTrainNow");
+      btn.disabled = true;
+      btn.innerHTML = "微调热切中…";
+      try {
+        const res = await fetch("/api/train", { method: "POST" });
+        const tr = await res.json();
+        updateTrainerState(tr);
+        setAlgoSignal(
+          `参数流热切至 <strong>${tr.current_version}</strong> · DSSM 向量索引与 DIN/ESMM 权重已无锁更新`,
+          "var(--emerald-text)"
+        );
+        await loadFeed(false);
+        showToast(`<strong style="color:var(--emerald-text);">模型已无损热切至 ${tr.current_version}</strong><br/>推荐流已按新权重重排`, 4000);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+          立即微调热切
+        `;
+      }
+    }
+
+    function connectSSE() {
+      const es = new EventSource("/api/events");
+      es.onmessage = async (ev) => {
+        try {
+          const msg = JSON.parse(ev.data);
+          if (msg.type === "model_hotswap") {
+            if (activeInspectorTab !== "train") {
+              document.getElementById("dotTrain").classList.add("show");
+            }
+            setAlgoSignal(
+              `60s 自动热切至 <strong>${msg.version}</strong> · Loss ${msg.loss_before} → ${msg.loss_after}`,
+              "var(--emerald-text)"
+            );
+            showToast(
+              `<strong style="color:var(--emerald-text);">自动增量热更新完成 → ${msg.version}</strong><br/>Loss ${msg.loss_before} → ${msg.loss_after} · 推荐列表已同步刷新`,
+              4500
+            );
+            await loadFeed(false);
+          }
+        } catch (_) {}
+      };
+    }
+
+    bootstrap();
+  </script>
+</body>
+</html>
