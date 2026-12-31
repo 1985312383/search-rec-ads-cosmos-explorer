@@ -4,7 +4,7 @@
 
 <div align="center">
 
-![Version](https://img.shields.io/badge/version-v0.4.0-blue.svg) ![License](https://img.shields.io/badge/license-MIT-green.svg) ![Build](https://img.shields.io/badge/build-passing-brightgreen) ![Stars](https://img.shields.io/github/stars/1985312383/search-rec-ads-cosmos-explorer?style=social)
+![Version](https://img.shields.io/badge/version-v0.8.0-blue.svg) ![License](https://img.shields.io/badge/license-MIT-green.svg) ![Build](https://img.shields.io/badge/build-passing-brightgreen) ![Stars](https://img.shields.io/github/stars/1985312383/search-rec-ads-cosmos-explorer?style=social)
 
 **致敬《银河系漫游指南》| 探索搜索、推荐、广告算法的宇宙奥秘**
 
@@ -33,7 +33,7 @@
 本指南致力于提供一份"活"的、与时俱进的学习资源，其核心特色在于：
 
 * **体系化设计**：从基础概念到工程实践，覆盖搜索、推荐、广告三大领域的核心知识体系。
-* **前沿视角**：结合 LLM 新范式，系统探讨 RAG、语义检索、Agentic Search 等技术如何影响搜广推。
+* **前沿视角**：深度覆盖 2025–2026 生成式与智能体浪潮，系统剖析 **RQ-VAE Semantic ID、字节 HLLM 双层大模型、Google TIGER 生成式检索、Meta HSTU、快手 OneRec 召排一体、Agentic Search & GEO、AIGB 条件扩散生成式出价与搜广推大一统底座**。
 * **实战导向**：不仅有算法原理的透彻讲解，更有丰富的代码示例、实战项目与业界经验，杜绝纸上谈兵。
 * **现代阅读体验**：基于最新 VuePress 2.x 与 `vuepress-theme-plume` 构建，内置 **AI 一键伴读与 Markdown 复制（`llms.txt`）**、**宽屏/护眼/多主题色阅读偏好面板**、**中英文智能分词全文搜索**、**内链悬浮摘要预览**、**Mermaid 架构图** 及 **RSS/Atom/JSON 订阅**。
 
@@ -81,7 +81,7 @@
 ├── 📁 docs/
 │   ├── 📁 .vuepress/        # VuePress 2 & Plume 主题配置（collections / navbar / plume.config）
 │   ├── 📄 README.md         # 文档站首页
-│   └── 📁 zh/               # 中文教程主集合（70+ 篇）
+│   └── 📁 zh/               # 中文教程主集合（95+ 篇）
 │       ├── 📄 index.md
 │       ├── 📁 0.序章：搜广推的世界，你好！/
 │       ├── 📁 1.第一章：万丈高楼平地起--基础知识夯实篇/
@@ -89,7 +89,7 @@
 │       ├── 📁 3.第三章：推荐算法--比你更懂你的贴心小棉袄/
 │       ├── 📁 4.第四章：计算广告--流量变现的魔法引擎/
 │       ├── 📁 5.第五章：高阶心法与业界黑科技--Tricks & SOTA/
-│       ├── 📁 6.第六章：LLM时代下的搜广推新范式/
+│       ├── 📁 6.第六章：生成式新纪元--搜广推宇宙的曲率引擎/
 │       ├── 📁 7.第七章：动手实战--Talk is cheap, show me the code!/
 │       ├── 📁 8.附录与资源/
 │       └── 📁 9.结语：学无止境，探索不止，一起卷向未来！/
@@ -130,20 +130,22 @@ npm run docs:preview
 | `v0.0.4` | ✅ | 推荐算法推荐系统进阶话题 | 完善推荐算法章节内容 |
 | `v0.1.0` | ✅ | 第三章：推荐算法完整版 | 推荐算法全章节内容完成 |
 | `v0.2.0` | ✅ | 第一章：评价驱动开发 | 基础知识夯实篇评价指标完成 |
-| `v0.3.x` | ✅ | 第二章：搜索算法 | 经典召回、LTR、查询理解、现代搜索技术已成体系 |
-| `v0.4.x` | ✅ | 第四章：计算广告 | 生态、检索定向、预估、竞价、预算、归因、创意与风控已补齐 |
-| `v0.5.x` | 🚧 | 第五章：高阶心法 | Tricks、负采样、校准、多任务、因果推断等持续校正 |
-| `v0.6.x` | 🚧 | 第六章：LLM新范式 | LLM时代下的搜广推新范式持续完善 |
-| `v0.7.x` | 📋 | 第七章：动手实战 | 完整项目实战演练 |
-| `v1.0.0` | 🎯 | 全部内容完成 | 所有中文内容的完整版本 |
+| `v0.3.x` | ✅ | 第二章：搜索算法 | 经典召回、LTR、查询理解、DPR/ColBERT/SPLADE 神经检索与现代混合搜索架构已完成 |
+| `v0.4.x` | ✅ | 第四章：计算广告 | 生态、DNF 检索定向、动态混排、延迟转化 DFM、Shapley 归因、PID 预算平滑、DCO 与反作弊已补齐 |
+| `v0.5.x` | ✅ | 第五章：高阶心法与架构 | 特征/采样/校准 Tricks、PAL/IPS/DR 因果去偏、Uplift 建模、ZILN LTV、多场景 STAR/PEPNet 与百亿动态 Embedding 底座已完成 |
+| `v0.6.x` | ✅ | 第六章：LLM 与生成式新范式 | 多模态对齐 HLLM/QARM、Semantic ID、混合 RAG、Agentic Search & GEO、Meta HSTU、快手 OneRec、AIGB 与搜广推大一统底座已上线 |
+| `v0.7.x` | ✅ | 第七章：动手实战（CosmosArena） | 以姊妹开源框架 Torch-RecHub 为算法底座，构建《星海引擎 CosmosArena》5 路纯 gRPC 微服务动态沙盒（含分屏角色扮演观测驾驶舱与 60 秒在线增量微调零停机热切）及 6 篇配套实战教程 |
+| `v0.8.0` | ✅ | 全站体系成型（95+ 篇） | 第三章补齐万级超长序列（SIM/TWIN/LONGER）与粗排/重排（COLD/PRM），升级新一代 Plume AI 伴读文档站 |
+| `v1.0.0` | 🎯 | 持续打磨与社区共建 | 持续补充更多企业级实战案例与前沿顶会精读 |
 
-**🗺️ 更新优先级顺序**:
-1. ✅ **第三章** 推荐算法（已完成）
-2. ✅ **第一章** 评价驱动开发（已完成）
-3. ✅ **第二章** 搜索算法（已完成一轮内容校正）
-4. ✅ **第四章** 计算广告（目录扩展与主体内容已补齐）
-5. 🚧 **第五至六章** 高阶方法与 LLM 新范式（持续校正）
-6. 📋 **第七章** 动手实战（规划中）
+**🗺️ 更新完成度概览**:
+1. ✅ **序章 & 第一章** 概念、评价指标与数学数据结构内功（已完成）
+2. ✅ **第二章** 搜索算法：从倒排 BM25 到 ColBERT/SPLADE 与流式 RAG（已完成）
+3. ✅ **第三章** 推荐算法：从 CF 到超长行为序列（SIM/TWIN/LONGER）及粗排/精排/重排全链路（已完成）
+4. ✅ **第四章** 计算广告：检索定向、混排、延迟转化预估、竞价、预算 Pacing、归因、创意与反作弊（已完成）
+5. ✅ **第五章** 工业高阶心法：实战 Tricks、因果去偏与 Uplift、RL/LTV、多场景与百亿推荐 Infra（已完成）
+6. ✅ **第六章** 大模型与生成式时代：Semantic ID、HSTU、OneRec、Agentic Search & GEO、AIGB 与大一统底座（已完成）
+7. ✅ **第七章** 动手实战：基于 Torch-RecHub + gRPC 构建《星海引擎 CosmosArena》5 路微服务动态沙盒与 60 秒增量学习白盒观测驾驶舱（已完成）
 
 
 ## 🤝 参与贡献

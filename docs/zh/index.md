@@ -22,19 +22,19 @@ tags:
 
 ## 📊 内容建设现状与版本里程碑
 
-本指南秉持 **「直觉引入 → 数学推导 → 数值案例 → 工业落地取舍」** 的写作原则持续打磨，目前已累积 **70+ 篇** 结构化技术文档：
+本指南秉持 **「场景直觉引入 → 统一数学视角与极简例子 → 模型演进之路（折叠实现代码） → 调参心法与思考题」** 的写作原则持续打磨，目前已建成 **96 篇** 风格高度统一的结构化技术长文：
 
 | 星区章节 | 当前状态 | 篇幅规模 | 核心覆盖内容 |
 | :--- | :---: | :---: | :--- |
 | **序章 · 欢迎来到搜广推宇宙** | <Badge type="tip" text="已完成" /> | 4 篇 | 搜广推三兄弟协同关系、行业商业价值、五大星系全景与高效学习心法 |
 | **第一章 · 基础知识夯实篇** | <Badge type="tip" text="已完成" /> | 13 篇 | IR/画像/排序/召回率与精确率/E&E 概念、搜广推评价指标与 A/B 测试、概率/线代/优化/索引数据结构 |
-| **第二章 · 搜索算法篇** | <Badge type="tip" text="已成体系" /> | 15 篇 | 布尔/VSM/TF-IDF/BM25(& BM25+)、Pointwise/Pairwise/Listwise LTR、Query 预处理改写与意图识别、语义检索/Neural IR/LLM 原生搜索 |
-| **第三章 · 推荐算法篇** | <Badge type="tip" text="完整版" /> | 20 篇 | UserCF/ItemCF/矩阵分解/内容与混合推荐、Embedding/特征交叉/双塔与多兴趣召回/DeepFM & DCN V2 精排/DIN & DIEN & BST 序列注意力/GNN、冷启动/多样性/公平性/实时化/多目标 |
-| **第四章 · 计算广告篇** | <Badge type="tip" text="主体完成" /> | 3 篇长文 | CPM/CPC/CPA/oCPC/eCPM 术语与数学推导、DSP/SSP/ADX/DMP 多方博弈与 RTB 链路、GSP/VCG 机制与 ROI 约束智能出价 |
-| **第五章 · 高阶心法 Tricks & SOTA** | <Badge type="info" text="持续校正" /> | 5 篇 | 工业级特征工程、负采样与采样偏差修正、在线流式学习、Platt/Isotonic/温度缩放概率校准、跨阶段模型设计选型哲学 |
-| **第六章 · LLM 时代搜广推新范式** | <Badge type="info" text="持续扩展" /> | 4 篇 | LLM 赋能个性化的三大主流范式：LLM Embeddings + RS、LLM Tokens + RS、LLM as RS（生成式与对话式推荐） |
-| **第七章 · 动手实战篇** | <Badge type="warning" text="路线图已上线" /> | 持续建设 | 混合语义搜索引擎、基于 Torch-RecHub 的召回-精排流水线、CTR 校准与模拟竞价沙盒三大实战蓝图 |
-| **第八章 & 结语 · 附录与星辰大海** | <Badge type="tip" text="持续更新" /> | 5 篇 | 80+ 行业黑话术语表、经典书籍与顶会论文精选、搜广推公开基准数据集、开源贡献指南与结语 |
+| **第二章 · 搜索算法篇** | <Badge type="tip" text="完整版" /> | 15 篇 | 布尔/VSM/TF-IDF/BM25(& BM25+)、LTR 三大流派、Query 理解扩展、DPR/ColBERT/SPLADE 神经检索、混合检索分片尾延迟治理与流式 RAG 架构 |
+| **第三章 · 推荐算法篇** | <Badge type="tip" text="完整版" /> | 22 篇 | 协同过滤/矩阵分解/混合推荐、双塔与多兴趣召回、**COLD 粗排蒸馏**、DeepFM/DCN V2 精排、DIN/DIEN/BST 到 **SIM/TWIN/LONGER 万级终身序列**、GNN、**PRM/DPP 重排** 及冷启动/多样性/公平性/多目标 |
+| **第四章 · 计算广告篇** | <Badge type="tip" text="完整版" /> | 10 篇 | 计费术语与 RTB 生态、GSP/VCG 与 ROI 出价、**DNF 布尔定向与 Filtered ANN**、**自然与广告动态混排**、**延迟转化反馈 DFM**、**Shapley 归因与 Ghost Ads**、**PID/对偶预算平滑**、**DCO 动态创意** 与 **三级反作弊风控** |
+| **第五章 · 高阶心法与业界黑科技** | <Badge type="tip" text="完整版" /> | 10 篇 | 特征工程/负采样/在线学习/模型校准/选型哲学、**PAL 位置去偏与 IPS/DR**、**Uplift 因果增益建模**、**Offline RL 与 ZILN LTV 预估**、**STAR/PEPNet 多场景推荐**、**百亿动态 Embedding 与低延迟 GPU 推理底座** |
+| **第六章 · 生成式新纪元（曲率引擎）** | <Badge type="tip" text="2026 前沿" /> | 11 篇 | **生成式文艺复兴总纲**、**QARM 与 RQ-VAE Semantic ID**、**字节 HLLM 双层大模型**、**Google TIGER 生成式检索**、**Meta HSTU & Scaling Law**、**快手 OneRec 召排一体 & GRPO**、**混合 RAG / Agentic Search / GEO**、**AIGB 扩散出价** 与 **搜广推大一统底座** |
+| **第七章 · 动手实战篇（CosmosArena）** | <Badge type="tip" text="Torch-RecHub + gRPC" /> | 6 篇 | 以 **Torch-RecHub** 为算法内核构建 **5 路独立 gRPC 微服务沙盒《星海引擎 CosmosArena》**：涵盖 **Protobuf 实时特征库**、**DSSM+HSTU+RQVAE 多路召回**、**DIN 注意力白盒透视与 GSP/PID 广告拍卖**、**60 秒增量学习零停机热切** 与 **分屏角色扮演观测驾驶舱** |
+| **附录 & 结语 · 百宝箱与星辰大海** | <Badge type="tip" text="持续更新" /> | 5 篇 | 100+ 行业黑话术语表、经典书籍与顶会论文精选、搜广推公开基准数据集、开源贡献指南与结语 |
 
 ---
 
@@ -108,26 +108,26 @@ tags:
   />
 </CardGrid>
 
-### ⚡ 第三站：工业黑科技、大模型新范式与实战
+### ⚡ 第三站：工业黑科技、生成式新纪元与实战
 
 <CardGrid>
   <LinkCard
     title="第五章：高阶心法与业界黑科技 —— Tricks & SOTA"
     icon="ph:lightning-duotone"
     href="/zh/5.第五章：高阶心法与业界黑科技--Tricks & SOTA/1.实用Tricks经验宝库/1.feature_engineering.md"
-    description="特征工程宝典、负采样与纠偏、在线流式学习、模型概率校准（Platt/Isotonic/Temperature）及跨阶段模型设计哲学。"
+    description="特征工程/负采样/在线学习/校准、PAL 与 IPS/DR 去偏、Uplift 建模、长效 LTV、STAR/PEPNet 多场景及百亿动态 Embedding 底座。"
   />
   <LinkCard
-    title="第六章：LLM 时代下的搜广推新范式"
+    title="第六章：生成式新纪元 —— 搜广推宇宙的曲率引擎"
     icon="ph:robot-duotone"
-    href="/zh/6.第六章：LLM时代下的搜广推新范式/3.LLM迈向更懂你的个性化/readme.md"
-    description="深入剖析 LLM Embeddings + RS、LLM Tokens + RS 与 LLM as RS 三大演进范式、工业落地架构与挑战。"
+    href="/zh/6.第六章：生成式新纪元--搜广推宇宙的曲率引擎/1.生成式推荐演进之路/1.intro.md"
+    description="沿着 Semantic ID (RQ-VAE) → 字节 HLLM → Google TIGER → Meta HSTU → 快手 OneRec 完整拆解生成式浪潮，并涵盖 Agentic Search、GEO 与 AIGB。"
   />
   <LinkCard
     title="第七章：动手实战 —— Talk is cheap, show me the code!"
     icon="ph:code-duotone"
     href="/zh/7.第七章：动手实战--Talk is cheap, show me the code!/1.overview.md"
-    description="混合语义搜索、深度召回+精排全链路、CTR 校准与竞价沙盒三大渐进式实战项目蓝图与核心代码骨架。"
+    description="以 Torch-RecHub 为内核从零打造 5 路独立 gRPC 微服务动态沙盒《星海引擎 CosmosArena》：分屏扮演多画像用户交互，实时观测 RQVAE 新品破冰、DIN 注意力、GSP 拍卖与 60 秒增量学习零停机热切。"
   />
 </CardGrid>
 
@@ -135,7 +135,7 @@ tags:
 
 <CardGrid>
   <LinkCard
-    title="第八章：附录与宝藏资源库"
+    title="附录与资源：漫游者的随身百宝箱"
     icon="ph:books-duotone"
     href="/zh/8.附录与资源/1.glossary.md"
     description="搜广推术语黑话速查表、经典书籍推荐、顶会必读论文清单、工业级公开数据集与开源贡献指南。"

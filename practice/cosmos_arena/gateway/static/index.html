@@ -1370,7 +1370,7 @@
             id="searchInput"
             class="search-input"
             type="text"
-            placeholder="搜索商品体验 BM25 + 向量融合（如：三体、键盘、露营、咖啡）"
+            placeholder="搜索商品体验 BM25 + 向量融合（如：三体、键盘、露营）"
             oninput="syncClearBtn()"
             onkeydown="if(event.key==='Enter') loadFeed(false)"
           />
@@ -1840,6 +1840,10 @@
       flow.innerHTML = `<span class="ctx-label">${clockSvg}最近浏览</span>${itemsHtml}${dislikeHtml}`;
     }
 
+    function escapeHtml(s) {
+      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
     function cleanProductTitle(raw) {
       return (raw || "").replace(/\s*\[推广\]\s*$/, "");
     }
@@ -1886,7 +1890,7 @@
           reasonHtml = `<span>${c.rerank_reason} · 预估点击率 <strong>${(c.pctr * 100).toFixed(1)}%</strong></span>`;
         }
 
-        const xrayLine = `Semantic ID <span class="hl">${c.semantic_id}</span> · 通道 <span class="hl">${c.channels.join(" / ")}</span> · 原始分 ${c.raw_ctr.toFixed(3)} → 校准 pCTR <span class="hl">${(c.pctr * 100).toFixed(1)}%</span> · pCVR ${(c.pcvr * 100).toFixed(1)}% · 效用 ${c.utility.toFixed(3)}`;
+        const xrayLine = `Semantic ID <span class="hl">${escapeHtml(c.semantic_id)}</span> · 通道 <span class="hl">${c.channels.join(" / ")}</span> · 原始分 ${c.raw_ctr.toFixed(3)} → 校准 pCTR <span class="hl">${(c.pctr * 100).toFixed(1)}%</span> · pCVR ${(c.pcvr * 100).toFixed(1)}% · 效用 ${c.utility.toFixed(3)}`;
         const safeTitle = cleanProductTitle(c.title).replace(/'/g, "");
 
         return `
